@@ -1,4 +1,4 @@
-using GDRFireArms.Infrastructure.Identity;
+﻿using GDRFireArms.Infrastructure.Identity;
 using GDRFireArms.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Http;
@@ -71,6 +71,9 @@ public static class DependencyInjection
      services.AddScoped<ICustomerRepository, CustomerRepository>();
 services.AddScoped<IUnitOfWork, UnitOfWork>();
 
-return services;
+services.AddSingleton<IDateTimeService, GDRFireArms.Infrastructure.Services.DateTimeService>();
+        services.AddScoped<GDRFireArms.Infrastructure.Storage.FileValidationService>();
+        return services;
 }
 }
+

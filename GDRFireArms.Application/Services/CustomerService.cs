@@ -1,4 +1,4 @@
-using GDRFireArms.Application.DTOs;
+﻿using GDRFireArms.Application.DTOs;
 using GDRFireArms.Application.Interfaces;
 using GDRFireArms.Domain.Entities;
 
@@ -38,12 +38,22 @@ public class CustomerService
         string firstName,
         string lastName,
         string? phoneNumber,
+        string? birthPlace,
+        DateOnly? birthDate,
+        string? residenceCity,
+        string? address,
         CancellationToken ct = default)
     {
         var customer = new Customer(
             firstName,
             lastName,
             phoneNumber);
+
+        customer.UpdatePersonalDetails(
+            birthPlace,
+            birthDate,
+            residenceCity,
+            address);
 
         await _repository.AddAsync(customer, ct);
         await _unitOfWork.SaveChangesAsync(ct);
@@ -56,6 +66,10 @@ public class CustomerService
         string firstName,
         string lastName,
         string? phoneNumber,
+        string? birthPlace,
+        DateOnly? birthDate,
+        string? residenceCity,
+        string? address,
         CancellationToken ct = default)
     {
         var customer = await _repository.GetByIdAsync(id, ct);
@@ -63,7 +77,16 @@ public class CustomerService
         if (customer is null)
             return false;
 
-        customer.Update(firstName, lastName, phoneNumber);
+        customer.Update(
+            firstName,
+            lastName,
+            phoneNumber);
+
+        customer.UpdatePersonalDetails(
+            birthPlace,
+            birthDate,
+            residenceCity,
+            address);
 
         await _unitOfWork.SaveChangesAsync(ct);
 
@@ -76,6 +99,10 @@ public class CustomerService
             customer.Id,
             customer.FirstName,
             customer.LastName,
-            customer.PhoneNumber);
+            customer.PhoneNumber,
+            customer.BirthPlace,
+            customer.BirthDate,
+            customer.ResidenceCity,
+            customer.Address);
     }
 }

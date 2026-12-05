@@ -1,126 +1,55 @@
-using GDRFireArms.Application.Services;
-using GDRFireArms.Domain.Exceptions;
-using GDRFireArms.Infrastructure.Identity;
-using GDRFireArms.Web.Models;
-using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
+﻿@model GDRFireArms.Web.Models.CustomerViewModel
 
-namespace GDRFireArms.Web.Areas.Admin.Controllers;
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
 
-[Area("Admin")]
-[Authorize(Roles = ApplicationRoles.Staff)]
-public class CustomerController : Controller
-{
-    private readonly CustomerService _customerService;
+<input asp-for="Id" type="hidden" />
 
-    public CustomerController(CustomerService customerService)
-    {
-        _customerService = customerService;
-    }
+<h5 class="mb-4">Dati anagrafici</h5>
 
-    [HttpGet]
-    public async Task<IActionResult> Index(
-        CancellationToken ct)
-    {
-        var customers = await _customerService
-            .GetAllAsync(ct);
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="FirstName" class="form-label"></label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="LastName" class="form-label"></label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="BirthPlace" class="form-label"></label>
+        <input asp-for="BirthPlace" class="form-control" />
+        <span asp-validation-for="BirthPlace" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="BirthDate" class="form-label"></label>
+        <input asp-for="BirthDate" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="ResidenceCity" class="form-label"></label>
+        <input asp-for="ResidenceCity" class="form-control" />
+        <span asp-validation-for="ResidenceCity" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="Address" class="form-label"></label>
+        <input asp-for="Address" class="form-control" />
+        <span asp-validation-for="Address" class="text-danger"></span>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="PhoneNumber" class="form-label"></label>
+        <input asp-for="PhoneNumber" class="form-control" />
+        <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+    </div>
+</div>
 
-        return View(customers);
-    }
+<hr />
 
-    [HttpGet]
-    public IActionResult Create()
-    {
-        return View(new CustomerViewModel());
-    }
+<button type="submit" class="btn btn-primary">
+    Salva
+</button>
 
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Create(
-        CustomerViewModel model,
-        CancellationToken ct)
-    {
-        if (!ModelState.IsValid)
-            return View(model);
-
-        try
-        {
-            await _customerService.CreateAsync(
-                model.FirstName,
-                model.LastName,
-                model.PhoneNumber,
-                ct);
-
-            TempData["Success"] =
-                "Cliente inserito correttamente.";
-
-            return RedirectToAction(nameof(Index));
-        }
-        catch (DomainException ex)
-        {
-            ModelState.AddModelError(
-                string.Empty, ex.Message);
-
-            return View(model);
-        }
-    }
-
-    [HttpGet]
-    public async Task<IActionResult> Edit(
-        Guid id,
-        CancellationToken ct)
-    {
-        var customer = await _customerService
-            .GetByIdAsync(id, ct);
-
-        if (customer is null)
-            return NotFound();
-
-        return View(new CustomerViewModel
-        {
-            Id = customer.Id,
-            FirstName = customer.FirstName,
-            LastName = customer.LastName,
-            PhoneNumber = customer.PhoneNumber
-        });
-    }
-
-    [HttpPost]
-    [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Edit(
-        Guid id,
-        CustomerViewModel model,
-        CancellationToken ct)
-    {
-        if (id != model.Id)
-            return BadRequest();
-
-        if (!ModelState.IsValid)
-            return View(model);
-
-        try
-        {
-            var updated = await _customerService.UpdateAsync(
-                id,
-                model.FirstName,
-                model.LastName,
-                model.PhoneNumber,
-                ct);
-
-            if (!updated)
-                return NotFound();
-
-            TempData["Success"] =
-                "Cliente aggiornato correttamente.";
-
-            return RedirectToAction(nameof(Index));
-        }
-        catch (DomainException ex)
-        {
-            ModelState.AddModelError(
-                string.Empty, ex.Message);
-
-            return View(model);
-        }
-    }
-}
+<a asp-action="Index" class="btn btn-outline-secondary">
+    Annulla
+</a>

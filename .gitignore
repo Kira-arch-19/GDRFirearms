@@ -483,3 +483,5 @@ $RECYCLE.BIN/
 
 .env
 .env.local
+
+PrivateStorage/

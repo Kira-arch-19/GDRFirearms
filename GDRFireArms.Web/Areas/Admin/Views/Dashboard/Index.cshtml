@@ -1,0 +1,53 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<h2 class="mb-2">Dashboard</h2>
+
+<p class="text-muted">
+    Benvenuto nel gestionale GDR Fire Arms.
+</p>
+
+<div class="row g-4 mt-2">
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4>Clienti</h4>
+                <p>Gestione anagrafica</p>
+
+                <a asp-area="Admin"
+                   asp-controller="Customer"
+                   asp-action="Index"
+                   class="btn btn-dark">
+                    Visualizza clienti
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4>Documenti</h4>
+                <p>Archivio amministrativo</p>
+                <button class="btn btn-secondary" disabled>
+                    In sviluppo
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h4>Impostazioni</h4>
+                <p>Configurazione gestionale</p>
+                <button class="btn btn-secondary" disabled>
+                    In sviluppo
+                </button>
+            </div>
+        </div>
+    </div>
+
+</div>

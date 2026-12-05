@@ -1,4 +1,4 @@
-using GDRFireArms.Domain.Entities;
+﻿using GDRFireArms.Domain.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -21,11 +21,20 @@ public class CustomerConfiguration
             .IsRequired()
             .HasMaxLength(100);
 
+        builder.Property(x => x.BirthPlace)
+            .HasMaxLength(150);
+
+        builder.Property(x => x.BirthDate)
+            .HasColumnType("date");
+
+        builder.Property(x => x.ResidenceCity)
+            .HasMaxLength(150);
+
+        builder.Property(x => x.Address)
+            .HasMaxLength(250);
+
         builder.Property(x => x.PhoneNumber)
             .HasMaxLength(30);
-
-        builder.Property(x => x.CreatedAt)
-            .IsRequired();
 
         builder.Ignore(x => x.FullName);
 
