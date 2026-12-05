@@ -113,7 +113,11 @@ public class ApplicationDbContext
             acceptAllChangesOnSuccess,
             cancellationToken);
     }
+
+    public DbSet<CustomerOperation> CustomerOperations
+        => Set<CustomerOperation>();
 }
+
 
 
 

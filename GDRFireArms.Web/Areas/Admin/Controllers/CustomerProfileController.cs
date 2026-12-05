@@ -36,9 +36,27 @@ public class CustomerProfileController : Controller
             .Take(100)
             .ToListAsync();
 
-        return View(new CustomerDetailsViewModel(
+        var model = new CustomerDetailsViewModel(
             customer,
-            activities));
+            activities);
+
+        if (User.IsInRole("Admin"))
+        {
+            var operations = await _db.CustomerOperations
+                .AsNoTracking()
+                .Where(x => x.CustomerId == id)
+                .OrderByDescending(x => x.OperationDate)
+                .ThenByDescending(x => x.CreatedAt)
+                .Take(100)
+                .ToListAsync();
+
+            model = model with
+            {
+                Operations = operations
+            };
+        }
+
+        return View(model);
     }
 
     [HttpPost]
@@ -82,3 +100,4 @@ public class CustomerProfileController : Controller
             new { area = "Admin" });
     }
 }
+

@@ -4,4 +4,8 @@ namespace GDRFireArms.Web.Models;
 
 public record CustomerDetailsViewModel(
     Customer Customer,
-    IReadOnlyList<CustomerActivity> Activities);
+    IReadOnlyList<CustomerActivity> Activities)
+{
+    public IReadOnlyList<CustomerOperation> Operations
+        { get; init; } = [];
+}
