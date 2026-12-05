@@ -1,4 +1,4 @@
-using GDRFireArms.Domain.Entities;
+﻿using GDRFireArms.Domain.Entities;
 using GDRFireArms.Infrastructure.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -19,6 +19,8 @@ public class ApplicationDbContext
 
     public DbSet<AdministrativeDocument> Documents
         => Set<AdministrativeDocument>();
+
+    public DbSet<CompanyAttachment> CompanyAttachments => Set<CompanyAttachment>();
 
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
