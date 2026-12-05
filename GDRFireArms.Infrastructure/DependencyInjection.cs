@@ -7,9 +7,6 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using GDRFireArms.Application.Interfaces;
 using GDRFireArms.Infrastructure.Persistence.Repositories;
-using GDRFireArms.Application.Interfaces;
-using GDRFireArms.Infrastructure.Persistence.Repositories;
-using GDRFireArms.Infrastructure.Persistence;
 namespace GDRFireArms.Infrastructure;
 
 public static class DependencyInjection

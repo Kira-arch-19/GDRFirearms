@@ -53,8 +53,8 @@ public class FileValidationService
             var bytesRead = await stream.ReadAtLeastAsync(
                 buffer,
                 buffer.Length,
-                throwIfEndOfStream: false,
-                cancellationToken: ct);
+                false,
+                ct);
 
             return bytesRead == signature.Length &&
                    buffer.SequenceEqual(signature);
@@ -65,3 +65,5 @@ public class FileValidationService
         }
     }
 }
+
+
