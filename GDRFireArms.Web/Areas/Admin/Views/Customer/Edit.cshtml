@@ -1,0 +1,26 @@
+@model GDRFireArms.Web.Models.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Modifica cliente";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+
+        <h3 class="mb-4">Modifica cliente</h3>
+
+        <form asp-action="Edit"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <partial name="_CustomerForm"
+                     model="Model" />
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

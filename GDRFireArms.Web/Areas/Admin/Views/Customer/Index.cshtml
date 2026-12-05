@@ -1,0 +1,75 @@
+@model IReadOnlyList<GDRFireArms.Application.DTOs.CustomerDto>
+
+@{
+    ViewData["Title"] = "Clienti";
+}
+
+<div class="d-flex justify-content-between
+            align-items-center mb-4">
+
+    <h2>Clienti</h2>
+
+    <a asp-action="Create"
+       class="btn btn-primary">
+        + Nuovo cliente
+    </a>
+
+</div>
+
+@if (TempData["Success"] is string message)
+{
+    <div class="alert alert-success">
+        @message
+    </div>
+}
+
+<div class="card shadow-sm">
+
+    <div class="table-responsive">
+
+        <table class="table table-hover mb-0">
+
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Cognome</th>
+                    <th>Telefono</th>
+                    <th>Azioni</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (var customer in Model)
+                {
+                    <tr>
+                        <td>@customer.FirstName</td>
+                        <td>@customer.LastName</td>
+                        <td>@customer.PhoneNumber</td>
+                        <td>
+                            <a asp-action="Edit"
+                               asp-route-id="@customer.Id"
+                               class="btn btn-sm btn-outline-primary">
+                                Modifica
+                            </a>
+                        </td>
+                    </tr>
+                }
+
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="4"
+                            class="text-center text-muted p-4">
+                            Nessun cliente presente.
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>

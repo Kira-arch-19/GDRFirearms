@@ -1,12 +1,10 @@
 using GDRFireArms.Infrastructure;
 using GDRFireArms.Infrastructure.Identity;
 using GDRFireArms.Application;
+
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-
-builder.Services.AddInfrastructure(
-    builder.Configuration);
 
 builder.Services.AddAuthorization(options =>
 {
@@ -16,8 +14,10 @@ builder.Services.AddAuthorization(options =>
             ApplicationRoles.Employee));
 });
 builder.Services.AddApplication();
-var app = builder.Build();
 
+builder.Services.AddInfrastructure(
+    builder.Configuration);
+var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -45,7 +45,6 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Attivare dopo aver applicato la prima migrazione.
-// await IdentitySeeder.SeedAsync(app.Services);
+await IdentitySeeder.SeedAsync(app.Services);
 
 app.Run();

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+
+<html lang="it">
+
+<head>
+
+    <meta charset="utf-8" />
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1" />
+
+    <title>@ViewData["Title"] - GDR Fire Arms</title>
+
+    <link rel="stylesheet"
+          href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+
+    <link rel="stylesheet"
+          href="~/css/admin.css"
+          asp-append-version="true" />
+
+</head>
+
+<body>
+
+    <div class="admin-wrapper">
+
+        <aside class="admin-sidebar">
+
+            <div class="brand">
+                GDR FIRE ARMS
+                <small>Gestionale</small>
+            </div>
+
+            <nav class="admin-navigation">
+
+                <a asp-area="Admin"
+                   asp-controller="Dashboard"
+                   asp-action="Index">
+                    Dashboard
+                </a>
+
+                <a asp-area="Admin"
+                   asp-controller="Customer"
+                   asp-action="Index">
+                    Clienti
+                </a>
+
+                <a asp-area=""
+                   asp-controller="Home"
+                   asp-action="Index">
+                    Sito pubblico
+                </a>
+
+            </nav>
+
+        </aside>
+
+        <div class="admin-content">
+
+            <header class="admin-header">
+
+                <span>@ViewData["Title"]</span>
+
+                <div class="d-flex align-items-center gap-3">
+
+                    <small>@User.Identity?.Name</small>
+
+                    <form asp-area=""
+                          asp-controller="Account"
+                          asp-action="Logout"
+                          method="post">
+
+                        <button class="btn btn-outline-danger btn-sm">
+                            Esci
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </header>
+
+            <main class="admin-main">
+                @RenderBody()
+            </main>
+
+        </div>
+
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+@model GDRFireArms.Web.Models.CustomerViewModel
+
+@{
+    ViewData["Title"] = "Nuovo cliente";
+}
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+
+        <h3 class="mb-4">Nuovo cliente</h3>
+
+        <form asp-action="Create" method="post">
+
+            <partial name="_CustomerForm"
+                     model="Model" />
+
+        </form>
+
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
