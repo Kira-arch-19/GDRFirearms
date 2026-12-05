@@ -19,6 +19,13 @@ builder.Services.AddApplication();
 
 builder.Services.AddInfrastructure(
     builder.Configuration);
+builder.Services.Configure<
+    Microsoft.AspNetCore.Identity.SecurityStampValidatorOptions>(
+    options =>
+    {
+        options.ValidationInterval = TimeSpan.Zero;
+    });
+
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
@@ -34,6 +41,7 @@ app.UseStaticFiles();
 app.UseRouting();
 
 app.UseAuthentication();
+app.UseMiddleware<GDRFireArms.Web.Middleware.AuditLogMiddleware>();
 
 app.UseAuthorization();
 
@@ -50,3 +58,5 @@ app.MapControllerRoute(
 await IdentitySeeder.SeedAsync(app.Services);
 
 app.Run();
+
+

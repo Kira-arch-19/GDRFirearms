@@ -22,6 +22,12 @@ public class ApplicationDbContext
 
     public DbSet<CompanyAttachment> CompanyAttachments => Set<CompanyAttachment>();
 
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+
+    public DbSet<CustomerDocument> CustomerDocuments => Set<CustomerDocument>();
+
+    public DbSet<CustomerDocumentAttachment> CustomerDocumentAttachments => Set<CustomerDocumentAttachment>();
+
     protected override void OnModelCreating(
         ModelBuilder modelBuilder)
     {
@@ -31,3 +37,6 @@ public class ApplicationDbContext
             typeof(ApplicationDbContext).Assembly);
     }
 }
+
+
+

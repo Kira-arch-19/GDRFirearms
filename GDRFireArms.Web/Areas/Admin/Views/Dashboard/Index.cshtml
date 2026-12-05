@@ -2,52 +2,122 @@
     ViewData["Title"] = "Dashboard";
 }
 
-<h2 class="mb-2">Dashboard</h2>
+<div class="container-fluid py-3">
 
-<p class="text-muted">
-    Benvenuto nel gestionale GDR Fire Arms.
-</p>
+    <h1 class="fw-bold">Dashboard</h1>
 
-<div class="row g-4 mt-2">
+    <p class="text-muted">
+        Benvenuto nel pannello amministrativo.
+    </p>
 
-    <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4>Clienti</h4>
-                <p>Gestione anagrafica</p>
+    @if (User.IsInRole("Admin"))
+    {
+        <div class="row g-3 my-3">
 
-                <a asp-area="Admin"
-                   asp-controller="Customer"
-                   asp-action="Index"
-                   class="btn btn-dark">
-                    Visualizza clienti
-                </a>
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">Utenti totali</small>
+                        <h2 class="fw-bold">@ViewBag.TotalUsers</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">Utenti attivi</small>
+                        <h2 class="fw-bold text-success">
+                            @ViewBag.ActiveUsers
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">
+                            Utenti disattivati
+                        </small>
+                        <h2 class="fw-bold text-secondary">
+                            @ViewBag.InactiveUsers
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-3">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body">
+                        <small class="text-muted">
+                            Attivita registrate
+                        </small>
+                        <h2 class="fw-bold">
+                            @ViewBag.TotalActivities
+                        </h2>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    }
+
+    <h4 class="mt-4 mb-3">Accesso rapido</h4>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-body p-4">
+                    <h5>Anagrafiche</h5>
+                    <p class="text-muted">
+                        Consulta le anagrafiche presenti.
+                    </p>
+                    <a asp-controller="Customer"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Apri anagrafiche
+                    </a>
+                </div>
             </div>
         </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4>Documenti</h4>
-                <p>Archivio amministrativo</p>
-                <button class="btn btn-secondary" disabled>
-                    In sviluppo
-                </button>
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5>Gestione utenti</h5>
+                        <p class="text-muted">
+                            Amministra gli account.
+                        </p>
+                        <a asp-controller="Users"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            Gestisci utenti
+                        </a>
+                    </div>
+                </div>
             </div>
-        </div>
-    </div>
 
-    <div class="col-md-4">
-        <div class="card shadow-sm">
-            <div class="card-body p-4">
-                <h4>Impostazioni</h4>
-                <p>Configurazione gestionale</p>
-                <button class="btn btn-secondary" disabled>
-                    In sviluppo
-                </button>
+            <div class="col-md-4">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h5>Registro attivita</h5>
+                        <p class="text-muted">
+                            Consulta lo storico amministrativo.
+                        </p>
+                        <a asp-controller="AuditLogs"
+                           asp-action="Index"
+                           class="btn btn-primary">
+                            Apri registro
+                        </a>
+                    </div>
+                </div>
             </div>
-        </div>
+        }
+
     </div>
 
 </div>

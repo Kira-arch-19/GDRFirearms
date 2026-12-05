@@ -71,8 +71,21 @@ services.AddScoped<IUnitOfWork, UnitOfWork>();
 services.AddSingleton<IDateTimeService, GDRFireArms.Infrastructure.Services.DateTimeService>();
         services.AddScoped<GDRFireArms.Infrastructure.Storage.FileValidationService>();
         services.AddScoped<IPdfService, GDRFireArms.Infrastructure.Pdf.PdfService>();
+        services.AddOptions<GDRFireArms.Infrastructure.Storage.StorageOptions>()
+    .BindConfiguration("Storage")
+    .Validate(
+        options => !string.IsNullOrWhiteSpace(options.RootPath)
+                   && Path.IsPathFullyQualified(options.RootPath),
+        "Il percorso dello storage deve essere assoluto.")
+    .ValidateOnStart();
+
+        services.AddScoped<IAntivirusService, GDRFireArms.Infrastructure.Security.ClamAvService>();
+        services.AddScoped<IFileStorageService, GDRFireArms.Infrastructure.Storage.FileStorageService>();
         return services;
 }
 }
+
+
+
 
 

@@ -1,13 +1,9 @@
-<!DOCTYPE html>
-
+﻿<!DOCTYPE html>
 <html lang="it">
-
 <head>
-
     <meta charset="utf-8" />
-
     <meta name="viewport"
-          content="width=device-width, initial-scale=1" />
+          content="width=device-width, initial-scale=1.0" />
 
     <title>@ViewData["Title"] - GDR Fire Arms</title>
 
@@ -17,83 +13,121 @@
     <link rel="stylesheet"
           href="~/css/admin.css"
           asp-append-version="true" />
-
 </head>
 
 <body>
 
-    <div class="admin-wrapper">
+    <aside class="admin-sidebar" id="adminSidebar">
 
-        <aside class="admin-sidebar">
+        <div class="sidebar-brand">
+            GDR FIRE ARMS
+            <small>Management System</small>
+        </div>
 
-            <div class="brand">
-                GDR FIRE ARMS
-                <small>Gestionale</small>
+        <div class="sidebar-label">GESTIONALE</div>
+
+        <nav class="sidebar-navigation">
+
+            <a asp-area="Admin"
+               asp-controller="Dashboard"
+               asp-action="Index">
+                Dashboard
+            </a>
+
+            <a asp-area="Admin"
+               asp-controller="Customer"
+               asp-action="Index">
+                Anagrafiche
+            </a>
+
+            
+
+        </nav>
+
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="sidebar-label">
+                AMMINISTRAZIONE
             </div>
 
-            <nav class="admin-navigation">
+            <nav class="sidebar-navigation">
 
                 <a asp-area="Admin"
-                   asp-controller="Dashboard"
+                   asp-controller="Users"
                    asp-action="Index">
-                    Dashboard
+                    Gestione utenti
                 </a>
 
                 <a asp-area="Admin"
-                   asp-controller="Customer"
+                   asp-controller="AuditLogs"
                    asp-action="Index">
-                    Clienti
-                </a>
-
-                <a asp-area=""
-                   asp-controller="Home"
-                   asp-action="Index">
-                    Sito pubblico
+                    Registro attività
                 </a>
 
             </nav>
+        }
 
-        </aside>
+        <div class="sidebar-bottom">
+<form asp-area="Admin"
+      asp-controller="Session"
+      asp-action="Logout"
+      method="post">
 
-        <div class="admin-content">
+    <button type="submit"
+            class="btn btn-outline-light w-100 mb-3">
+        Esci dal gestionale
+    </button>
 
-            <header class="admin-header">
-
-                <span>@ViewData["Title"]</span>
-
-                <div class="d-flex align-items-center gap-3">
-
-                    <small>@User.Identity?.Name</small>
-
-                    <form asp-area=""
-                          asp-controller="Account"
-                          asp-action="Logout"
-                          method="post">
-
-                        <button class="btn btn-outline-danger btn-sm">
-                            Esci
-                        </button>
-
-                    </form>
-
-                </div>
-
-            </header>
-
-            <main class="admin-main">
-                @RenderBody()
-            </main>
-
+</form>
+            <small>GDR Fire Arms</small>
+            <small>Gestionale v1.0</small>
         </div>
+
+    </aside>
+
+    <div class="admin-main">
+
+        <header class="admin-topbar">
+
+            <button type="button"
+                    class="btn btn-outline-secondary"
+                    id="sidebarToggle"
+                    aria-controls="adminSidebar"
+                    aria-expanded="false">
+                Menu
+            </button>
+
+            <span>Pannello amministrativo</span>
+
+            <div class="admin-user">
+                @User.Identity?.Name
+            </div>
+
+        </header>
+
+        <main class="admin-content">
+
+            @RenderBody()
+
+        </main>
+
+        <footer class="admin-footer">
+            &copy; @DateTime.Now.Year GDR Fire Arms
+        </footer>
 
     </div>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
 
-    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+    <script src="~/js/admin.js"
+            asp-append-version="true"></script>
 
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
-
 </html>
+
+

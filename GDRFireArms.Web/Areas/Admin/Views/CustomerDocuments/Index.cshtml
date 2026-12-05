@@ -1,0 +1,97 @@
+﻿@model IEnumerable<GDRFireArms.Domain.Entities.CustomerDocument>
+
+@{
+    ViewData["Title"] = "Documenti cliente";
+}
+
+<div class="container-fluid py-4">
+
+    <h1>Documenti cliente</h1>
+    <p class="text-muted">@ViewBag.CustomerName</p>
+
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success">@message</div>
+    }
+
+    <div class="mb-4">
+
+        <a asp-action="Create"
+           asp-route-customerId="@ViewBag.CustomerId"
+           class="btn btn-primary">
+            + Aggiungi documento
+        </a>
+
+        <a asp-controller="Customer"
+           asp-action="Edit"
+           asp-route-id="@ViewBag.CustomerId"
+           class="btn btn-outline-secondary">
+            Torna al cliente
+        </a>
+
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Tipo</th>
+                        <th>Numero</th>
+                        <th>Rilasciato da</th>
+                        <th>Data rilascio</th>
+                        <th>Scadenza</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var doc in Model)
+                    {
+                        <tr>
+                            <td>
+                                @(doc.Type switch
+                                {
+                                    GDRFireArms.Domain.Enums.DocumentType.IdentityCard
+                                        => "Carta di identita",
+
+                                    GDRFireArms.Domain.Enums.DocumentType.Passport
+                                        => "Passaporto",
+
+                                    GDRFireArms.Domain.Enums.DocumentType.DrivingLicense
+                                        => "Patente",
+
+                                    _ => "Non definito"
+                                })
+                            </td>
+
+                            <td>@doc.DocumentNumber</td>
+                            <td>@doc.IssuedBy</td>
+
+                            <td>
+                                @doc.IssueDate.ToString("dd/MM/yyyy")
+                            </td>
+
+                            <td>
+                                @(doc.ExpirationDate?.ToString("dd/MM/yyyy") ?? "-")
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+            @if (!Model.Any())
+            {
+                <p class="text-muted text-center p-4">
+                    Nessun documento presente.
+                </p>
+            }
+
+        </div>
+    </div>
+
+</div>

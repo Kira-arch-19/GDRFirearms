@@ -1,7 +1,9 @@
 ﻿namespace GDRFireArms.Infrastructure.Storage;
 
-public class StorageOptions
+public sealed class StorageOptions
 {
+    public const string SectionName = "Storage";
+
     public string RootPath { get; set; } = string.Empty;
 
     public long MaxFileSize { get; set; } =

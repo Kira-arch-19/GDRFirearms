@@ -1,4 +1,4 @@
-@model GDRFireArms.Web.Models.CustomerViewModel
+﻿@model GDRFireArms.Web.Models.CustomerViewModel
 
 @{
     ViewData["Title"] = "Modifica cliente";
@@ -23,4 +23,40 @@
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+}
+
+
+@if (User.IsInRole("Admin"))
+{
+    <div class="card shadow-sm mt-4">
+        <div class="card-body p-4">
+
+            <h4>Documenti identificativi</h4>
+
+            <p class="text-muted">
+                Aggiungi e consulta i documenti del cliente.
+            </p>
+
+            <a asp-area="Admin"
+               asp-controller="CustomerDocuments"
+               asp-action="Index"
+               asp-route-customerId="@Model.Id"
+               class="btn btn-primary">
+
+                Gestisci documenti
+
+            </a>
+
+            <a asp-area="Admin"
+               asp-controller="CustomerDocuments"
+               asp-action="Create"
+               asp-route-customerId="@Model.Id"
+               class="btn btn-outline-primary">
+
+                + Nuovo documento
+
+            </a>
+
+        </div>
+    </div>
 }

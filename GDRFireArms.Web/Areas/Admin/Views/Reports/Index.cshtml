@@ -1,0 +1,41 @@
+﻿@{
+    ViewData["Title"] = "Report aziendali";
+}
+
+<div class="container-fluid py-4">
+
+    <h1 class="mb-2">Report aziendali</h1>
+    <p class="text-muted">
+        Visualizza e scarica i report amministrativi.
+    </p>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+
+            <h5 class="card-title">Report aziendale</h5>
+
+            <p class="card-text">
+                Documento amministrativo dimostrativo
+                con intestazione, luogo, data e ora.
+            </p>
+
+            <a asp-area="Admin"
+               asp-controller="Reports"
+               asp-action="Preview"
+               target="_blank"
+               rel="noopener"
+               class="btn btn-primary">
+                Visualizza e stampa
+            </a>
+
+            <a asp-area="Admin"
+               asp-controller="Reports"
+               asp-action="Download"
+               class="btn btn-outline-secondary">
+                Scarica PDF
+            </a>
+
+        </div>
+    </div>
+
+</div>

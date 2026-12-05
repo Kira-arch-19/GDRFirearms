@@ -47,4 +47,11 @@ public class ReportsController : Controller
             "application/pdf",
             "Report-Aziendale.pdf");
     }
+    [HttpGet]
+    public IActionResult Index()
+    {
+        return View();
+    }
+
 }
+

@@ -1,0 +1,52 @@
+﻿@model GDRFireArms.Web.Models.EditUserViewModel
+
+@{
+    ViewData["Title"] = "Modifica utente";
+}
+
+<div class="container py-4">
+
+    <h1>Modifica utente</h1>
+
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+
+            <form asp-action="Edit" method="post">
+
+                <input asp-for="Id" type="hidden" />
+
+                <div asp-validation-summary="All"
+                     class="text-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="FirstName"
+                           class="form-label">Nome</label>
+
+                    <input asp-for="FirstName"
+                           class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="LastName"
+                           class="form-label">Cognome</label>
+
+                    <input asp-for="LastName"
+                           class="form-control" />
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    Salva modifiche
+                </button>
+
+                <a asp-action="Index"
+                   class="btn btn-secondary">
+                    Annulla
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
