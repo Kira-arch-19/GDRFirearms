@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="GDRFireArms.Application/GDRFireArms.Application.csproj" />
+  <Project Path="GDRFireArms.Domain/GDRFireArms.Domain.csproj" />
+  <Project Path="GDRFireArms.Infrastructure/GDRFireArms.Infrastructure.csproj" />
+  <Project Path="GDRFireArms.Tests/GDRFireArms.Tests.csproj" />
+  <Project Path="GDRFireArms.Web/GDRFireArms.Web.csproj" />
+</Solution>
