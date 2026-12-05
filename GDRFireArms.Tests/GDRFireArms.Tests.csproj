@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\GDRFireArms.Domain\GDRFireArms.Domain.csproj" />
     <ProjectReference Include="..\GDRFireArms.Application\GDRFireArms.Application.csproj" />
+    <ProjectReference Include="..\GDRFireArms.Infrastructure\GDRFireArms.Infrastructure.csproj" />
   </ItemGroup>
 
 </Project>
