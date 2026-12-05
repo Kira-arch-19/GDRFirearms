@@ -172,6 +172,16 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<bool>("IsActive")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true);
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -193,6 +203,30 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                     b.HasIndex("LastName", "FirstName");
 
                     b.ToTable("Customers", (string)null);
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerActivity", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId", "OccurredAt");
+
+                    b.ToTable("CustomerActivities", (string)null);
                 });
 
             modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerDocument", b =>
@@ -489,6 +523,15 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GDRFireArms.Domain.Entities.AdministrativeDocument", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerActivity", b =>
                 {
                     b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
                         .WithMany()

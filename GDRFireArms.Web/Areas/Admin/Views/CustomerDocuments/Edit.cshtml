@@ -113,3 +113,44 @@
 
 </div>
 
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body p-4">
+
+        <h4>Fotocopie del documento</h4>
+
+        <p class="text-muted">
+            Allegati identificativi ordinari.
+        </p>
+
+        <div class="alert alert-secondary">
+            I documenti personali devono essere conservati
+            in uno storage privato con accesso autorizzato.
+        </div>
+
+    </div>
+</div>
+
+
+<div class="card shadow-sm mt-4">
+    <div class="card-body p-4">
+
+        <h4>Gestione fotocopie</h4>
+
+        <p class="text-muted">
+            Carica, visualizza e scarica le copie del documento.
+        </p>
+
+        <a asp-area="Admin"
+           asp-controller="CustomerDocumentAttachments"
+           asp-action="Index"
+           asp-route-documentId="@Model.Id"
+           class="btn btn-primary">
+
+            Gestisci fotocopie e allegati
+
+        </a>
+
+    </div>
+</div>
+

@@ -54,11 +54,30 @@
                         <td>@customer.ResidenceCity</td>
                         <td>@customer.PhoneNumber</td>
                         <td>
-                            <a asp-action="Edit"
+                            
+<a asp-area="Admin"
+   asp-controller="CustomerProfile"
+   asp-action="Details"
+   asp-route-id="@customer.Id"
+   class="btn btn-sm btn-primary">
+    Dettagli
+</a>
+<a asp-action="Edit"
                                asp-route-id="@customer.Id"
                                class="btn btn-sm btn-outline-dark">
                                 Modifica
                             </a>
+@if (User.IsInRole("Admin"))
+{
+    <a asp-area="Admin"
+       asp-controller="CustomerDocuments"
+       asp-action="Index"
+       asp-route-customerId="@customer.Id"
+       class="btn btn-sm btn-primary ms-1">
+        Documenti
+    </a>
+}
+
                         </td>
                     </tr>
                 }
@@ -94,3 +113,5 @@
             });
     </script>
 }
+
+

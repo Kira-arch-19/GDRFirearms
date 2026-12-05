@@ -5,6 +5,28 @@ namespace GDRFireArms.Domain.Entities;
 
 public class Customer : BaseEntity
 {
+
+    public bool IsActive { get; private set; } = true;
+
+    public bool IsDeleted { get; private set; }
+
+    public void SetActive(bool active)
+    {
+        if (IsDeleted)
+            throw new InvalidOperationException(
+                "Cliente eliminato.");
+
+        IsActive = active;
+        MarkAsUpdated();
+    }
+
+    public void SoftDelete()
+    {
+        IsDeleted = true;
+        IsActive = false;
+        MarkAsUpdated();
+    }
+
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
     public string? BirthPlace { get; private set; }
@@ -76,3 +98,4 @@ public class Customer : BaseEntity
             throw new DomainException("Il cognome è obbligatorio.");
     }
 }
+

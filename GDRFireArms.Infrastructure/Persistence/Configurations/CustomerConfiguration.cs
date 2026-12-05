@@ -43,5 +43,14 @@ public class CustomerConfiguration
             x.LastName,
             x.FirstName
         });
-    }
+    
+        builder.Property(x => x.IsActive)
+            .HasDefaultValue(true);
+
+        builder.Property(x => x.IsDeleted)
+            .HasDefaultValue(false);
+
+        builder.HasQueryFilter(x => !x.IsDeleted);
 }
+}
+

@@ -1,4 +1,5 @@
 ﻿@model IEnumerable<GDRFireArms.Domain.Entities.CustomerDocument>
+@using GDRFireArms.Domain.Enums
 
 @{
     ViewData["Title"] = "Documenti cliente";
@@ -23,10 +24,9 @@
         </a>
 
         <a asp-controller="Customer"
-           asp-action="Edit"
-           asp-route-id="@ViewBag.CustomerId"
+           asp-action="Index"
            class="btn btn-outline-secondary">
-            Torna al cliente
+            Torna alle anagrafiche
         </a>
 
     </div>
@@ -40,46 +40,56 @@
                     <tr>
                         <th>Tipo</th>
                         <th>Numero</th>
-                        <th>Rilasciato da</th>
+                        <th>Ente di rilascio</th>
                         <th>Data rilascio</th>
                         <th>Scadenza</th>
+                        <th>Azioni</th>
                     </tr>
                 </thead>
 
                 <tbody>
-
                     @foreach (var doc in Model)
                     {
                         <tr>
                             <td>
                                 @(doc.Type switch
                                 {
-                                    GDRFireArms.Domain.Enums.DocumentType.IdentityCard
-                                        => "Carta di identita",
-
-                                    GDRFireArms.Domain.Enums.DocumentType.Passport
-                                        => "Passaporto",
-
-                                    GDRFireArms.Domain.Enums.DocumentType.DrivingLicense
-                                        => "Patente",
-
+                                    DocumentType.IdentityCard => "Carta di identità",
+                                    DocumentType.Passport => "Passaporto",
+                                    DocumentType.DrivingLicense => "Patente",
                                     _ => "Non definito"
                                 })
                             </td>
 
                             <td>@doc.DocumentNumber</td>
                             <td>@doc.IssuedBy</td>
-
-                            <td>
-                                @doc.IssueDate.ToString("dd/MM/yyyy")
-                            </td>
+                            <td>@doc.IssueDate.ToString("dd/MM/yyyy")</td>
 
                             <td>
                                 @(doc.ExpirationDate?.ToString("dd/MM/yyyy") ?? "-")
                             </td>
+
+                            <td>
+                                <div class="d-flex flex-wrap gap-2">
+
+                                    <a asp-action="Edit"
+                                       asp-route-id="@doc.Id"
+                                       class="btn btn-sm btn-outline-primary">
+                                        Modifica
+                                    </a>
+
+                                    <a asp-area="Admin"
+                                       asp-controller="CustomerDocumentAttachments"
+                                       asp-action="Index"
+                                       asp-route-documentId="@doc.Id"
+                                       class="btn btn-sm btn-primary">
+                                        Fotocopie
+                                    </a>
+
+                                </div>
+                            </td>
                         </tr>
                     }
-
                 </tbody>
 
             </table>
@@ -93,5 +103,4 @@
 
         </div>
     </div>
-
 </div>

@@ -1,0 +1,173 @@
+﻿@model IEnumerable<GDRFireArms.Domain.Entities.CustomerDocumentAttachment>
+
+@{
+    ViewData["Title"] = "Fotocopie documento";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h1>Fotocopie documento</h1>
+
+        <a asp-controller="CustomerDocuments"
+           asp-action="Edit"
+           asp-route-id="@ViewBag.DocumentId"
+           class="btn btn-outline-secondary">
+
+            Torna al documento
+
+        </a>
+
+    </div>
+
+    @if (TempData["Success"] is string success)
+    {
+        <div class="alert alert-success">@success</div>
+    }
+
+    @if (TempData["Error"] is string error)
+    {
+        <div class="alert alert-warning">@error</div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4>Aggiungi fotocopie</h4>
+
+            <form asp-action="Upload"
+                  method="post"
+                  enctype="multipart/form-data">
+
+                <input type="hidden"
+                       name="documentId"
+                       value="@ViewBag.DocumentId" />
+
+                <div class="mb-3">
+
+                    <label class="form-label">
+                        Seleziona immagini o PDF
+                    </label>
+
+                    <input type="file"
+                           name="files"
+                           accept=".jpg,.jpeg,.png,.pdf"
+                           class="form-control"
+                           multiple
+                           required />
+
+                </div>
+
+                <p class="text-muted">
+                    Massimo 5 file da 10 MB ciascuno.
+                    Scansione antivirus obbligatoria.
+                </p>
+
+                <button class="btn btn-primary" type="submit">
+                    Carica fotocopie
+                </button>
+
+            </form>
+
+        </div>
+    </div>
+
+    <h4 class="mb-3">Allegati salvati</h4>
+
+    <div class="row g-3">
+
+        @foreach (var file in Model)
+        {
+            <div class="col-md-6 col-xl-4">
+
+                <div class="card shadow-sm h-100">
+
+                    @if (file.ContentType.StartsWith("image/"))
+                    {
+                        <img src="@Url.Action("Preview", new {
+                                     documentId = file.CustomerDocumentId,
+                                     id = file.Id })"
+                             alt="Fotocopia documento"
+                             loading="lazy"
+                             class="card-img-top"
+                             style="height:220px;object-fit:contain;background:#f1f5f9;" />
+                    }
+                    else
+                    {
+                        <div class="text-center bg-light p-5">
+                            <h3>PDF</h3>
+                            Documento allegato
+                        </div>
+                    }
+
+                    <div class="card-body">
+
+                        <h6 class="text-break">@file.OriginalFileName</h6>
+
+                        <p class="text-muted">
+                            @((file.Size / 1024.0).ToString("F1")) KB
+                        </p>
+
+                        <div class="d-flex flex-wrap gap-2">
+
+                            <a asp-action="Preview"
+                               asp-route-documentId="@file.CustomerDocumentId"
+                               asp-route-id="@file.Id"
+                               target="_blank"
+                               rel="noopener noreferrer"
+                               class="btn btn-sm btn-outline-primary">
+
+                                Anteprima
+
+                            </a>
+
+                            <a asp-action="Download"
+                               asp-route-documentId="@file.CustomerDocumentId"
+                               asp-route-id="@file.Id"
+                               class="btn btn-sm btn-outline-secondary">
+
+                                Scarica
+
+                            </a>
+
+                            <form asp-action="Delete"
+                                  method="post"
+                                  onsubmit="return confirm('Eliminare definitivamente questo allegato?');">
+
+                                <input type="hidden"
+                                       name="documentId"
+                                       value="@file.CustomerDocumentId" />
+
+                                <input type="hidden"
+                                       name="id"
+                                       value="@file.Id" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger">
+
+                                    Elimina
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border mt-3">
+            Nessuna fotocopia presente.
+        </div>
+    }
+
+</div>

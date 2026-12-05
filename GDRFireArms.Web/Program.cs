@@ -26,6 +26,18 @@ builder.Services.Configure<
         options.ValidationInterval = TimeSpan.Zero;
     });
 
+builder.Services.Configure<
+    Microsoft.AspNetCore.Http.Features.FormOptions>(
+    options =>
+    {
+        options.MultipartBodyLengthLimit = 55L * 1024 * 1024;
+    });
+
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 55L * 1024 * 1024;
+});
+
 var app = builder.Build();
 if (!app.Environment.IsDevelopment())
 {
@@ -58,5 +70,6 @@ app.MapControllerRoute(
 await IdentitySeeder.SeedAsync(app.Services);
 
 app.Run();
+
 
 

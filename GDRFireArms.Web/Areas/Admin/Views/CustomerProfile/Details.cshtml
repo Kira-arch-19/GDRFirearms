@@ -1,0 +1,225 @@
+﻿@model GDRFireArms.Web.Models.CustomerDetailsViewModel
+@inject GDRFireArms.Application.Interfaces.IDateTimeService Clock
+
+@{
+    ViewData["Title"] = "Dettagli cliente";
+    var customer = Model.Customer;
+}
+
+<div class="container-fluid py-4">
+
+    <a asp-controller="Customer"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-4">
+        Torna alle anagrafiche
+    </a>
+
+    @if (TempData["Success"] is string message)
+    {
+        <div class="alert alert-success">
+            @message
+        </div>
+    }
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <div class="d-flex justify-content-between
+                        align-items-center flex-wrap">
+
+                <div>
+                    <h2 class="fw-bold">
+                        @customer.FirstName @customer.LastName
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Scheda cliente
+                    </p>
+                </div>
+
+                @if (customer.IsActive)
+                {
+                    <span class="badge bg-success">
+                        Attivo
+                    </span>
+                }
+                else
+                {
+                    <span class="badge bg-secondary">
+                        Disattivato
+                    </span>
+                }
+
+            </div>
+
+            <hr />
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a asp-controller="Customer"
+                   asp-action="Edit"
+                   asp-route-id="@customer.Id"
+                   class="btn btn-primary">
+
+                    Modifica
+
+                </a>
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-controller="CustomerDocuments"
+                       asp-action="Index"
+                       asp-route-customerId="@customer.Id"
+                       class="btn btn-outline-primary">
+
+                        Gestione documenti
+
+                    </a>
+
+                    <form asp-action="ToggleStatus"
+                          method="post">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@customer.Id" />
+
+                        <button class="btn btn-outline-warning"
+                                type="submit">
+
+                            @(customer.IsActive
+                                ? "Disattiva"
+                                : "Riattiva")
+
+                        </button>
+
+                    </form>
+
+                    <form asp-action="Delete"
+                          method="post"
+                          onsubmit="return confirm('Archiviare il cliente? I dati saranno conservati.');">
+
+                        <input type="hidden"
+                               name="id"
+                               value="@customer.Id" />
+
+                        <button class="btn btn-outline-danger"
+                                type="submit">
+
+                            Elimina
+
+                        </button>
+
+                    </form>
+                }
+
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="mb-4">Dati anagrafici</h4>
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <small class="text-muted">Nome</small>
+                    <div>@customer.FirstName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Cognome</small>
+                    <div>@customer.LastName</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Telefono</small>
+                    <div>@(customer.PhoneNumber ?? "-")</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">
+                        Luogo di nascita
+                    </small>
+                    <div>@(customer.BirthPlace ?? "-")</div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">
+                        Data di nascita
+                    </small>
+                    <div>
+                        @(customer.BirthDate?.ToString("dd/MM/yyyy") ?? "-")
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <small class="text-muted">Residenza</small>
+                    <div>@(customer.ResidenceCity ?? "-")</div>
+                </div>
+
+                <div class="col-md-12">
+                    <small class="text-muted">Indirizzo</small>
+                    <div>@(customer.Address ?? "-")</div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        Data inserimento
+                    </small>
+
+                    <div>
+                        @Clock.ToItalianTime(customer.CreatedAt).ToString("dd/MM/yyyy HH:mm")
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <small class="text-muted">
+                        Ultima modifica
+                    </small>
+
+                    <div>
+                        @(customer.UpdatedAt.HasValue
+                            ? Clock.ToItalianTime(customer.UpdatedAt.Value).ToString("dd/MM/yyyy HH:mm")
+                            : "-")
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+
+            <h4 class="mb-4">Storico attivita</h4>
+
+            @foreach (var activity in Model.Activities)
+            {
+                <div class="border-start border-3
+                            border-primary ps-3 mb-4">
+
+                    <div class="fw-semibold">
+                        @activity.Action
+                    </div>
+
+                    <small class="text-muted">
+                        @Clock.ToItalianTime(activity.OccurredAt).ToString("dd/MM/yyyy HH:mm:ss")
+                    </small>
+
+                </div>
+            }
+
+            @if (!Model.Activities.Any())
+            {
+                <p class="text-muted">
+                    Nessuna nuova attivita registrata.
+                </p>
+            }
+
+        </div>
+    </div>
+
+</div>
