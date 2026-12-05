@@ -1,6 +1,8 @@
-using GDRFireArms.Infrastructure;
+﻿using GDRFireArms.Infrastructure;
 using GDRFireArms.Infrastructure.Identity;
 using GDRFireArms.Application;
+
+QuestPDF.Settings.License = QuestPDF.Infrastructure.LicenseType.Community;
 
 var builder = WebApplication.CreateBuilder(args);
 

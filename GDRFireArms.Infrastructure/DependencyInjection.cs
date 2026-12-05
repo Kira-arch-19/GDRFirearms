@@ -70,7 +70,9 @@ services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 services.AddSingleton<IDateTimeService, GDRFireArms.Infrastructure.Services.DateTimeService>();
         services.AddScoped<GDRFireArms.Infrastructure.Storage.FileValidationService>();
+        services.AddScoped<IPdfService, GDRFireArms.Infrastructure.Pdf.PdfService>();
         return services;
 }
 }
+
 
