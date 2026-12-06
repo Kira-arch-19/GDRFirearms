@@ -1,0 +1,9 @@
+﻿@model string[]
+@{ Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml"; ViewData["Title"] = "Nuovi codici di recupero"; }
+<h1 class="h4 mb-3">Dispositivo aggiornato</h1>
+<p>Il vecchio Authenticator e i vecchi codici di recupero sono stati invalidati. Salva i dieci nuovi codici in un luogo sicuro. Ciascuno puo essere usato una sola volta.</p>
+<div class="row g-2 mb-4">
+    @foreach (var code in Model) { <div class="col-6"><div class="secret">@code</div></div> }
+</div>
+<p>Le sessioni precedenti sono state invalidate. Accedi con il nuovo dispositivo.</p>
+<a class="btn btn-dark w-100" href="@Url.Action("Login", "Account", new { area = "" })">Vai al login</a>

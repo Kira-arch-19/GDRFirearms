@@ -1,4 +1,4 @@
-﻿using GDRFireArms.Application.DTOs;
+using GDRFireArms.Application.DTOs;
 using GDRFireArms.Application.Interfaces;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -30,14 +30,7 @@ public class PdfService : IPdfService
 
                 page.Header().Column(column =>
                 {
-                    column.Item()
-                        .Text("GDR FIRE ARMS")
-                        .FontSize(24)
-                        .Bold();
-
-                    column.Item()
-                        .Text("Brissago Valtravaglia")
-                        .FontSize(10);
+                    column.Item().Element(GdrLetterhead.Compose);
 
                     column.Item()
                         .PaddingVertical(10)

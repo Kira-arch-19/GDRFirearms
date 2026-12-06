@@ -1,0 +1,21 @@
+﻿@{ Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml"; ViewData["Title"] = "Cambia dispositivo"; bool recent = ViewBag.RecentRecovery is bool b && b; }
+<h1 class="h4 mb-3">Cambia dispositivo Authenticator</h1>
+<p>Il vecchio telefono restera abilitato fino alla conferma del codice generato dal nuovo dispositivo.</p>
+@if (ViewBag.Error is string error) { <div class="alert alert-danger">@error</div> }
+<form action="@Url.Action("Start", "MfaDevice", new { area = "" })" method="post">
+    @Html.AntiForgeryToken()
+    <label for="password" class="form-label">Password attuale</label>
+    <input id="password" name="password" type="password" maxlength="1024" class="form-control mb-3" autocomplete="current-password" required />
+    @if (recent)
+    {
+        <p class="alert alert-light border">Codice di recupero gia verificato durante l'accesso. Completa la configurazione entro dieci minuti.</p>
+    }
+    else
+    {
+        <label for="proof" class="form-label">Codice del vecchio Authenticator o codice di recupero non utilizzato</label>
+        <input id="proof" name="proof" maxlength="64" class="form-control mb-2" autocomplete="one-time-code" required />
+        <div class="form-check mb-3"><input type="checkbox" name="useRecovery" value="true" id="useRecovery" class="form-check-input"/><label for="useRecovery" class="form-check-label">Sto usando un codice di recupero (verra consumato)</label></div>
+    }
+    <button type="submit" class="btn btn-dark w-100">Configura nuovo telefono</button>
+</form>
+<a class="link-dark d-inline-block mt-3" href="@Url.Action("Index", "AccountSecurity", new { area = "" })">Torna a Sicurezza account</a>

@@ -1,0 +1,74 @@
+﻿@model GDRFireArms.Web.Models.GeneralHistoryViewModel
+@{
+    ViewData["Title"] = "Storico Operazioni";
+    Dictionary<string, string> RouteFor(int page) => new()
+    {
+        ["search"] = Model.Search, ["category"] = Model.Category,
+        ["status"] = Model.Status, ["from"] = Model.From?.ToString("yyyy-MM-dd") ?? "",
+        ["to"] = Model.To?.ToString("yyyy-MM-dd") ?? "",
+        ["pageSize"] = Model.PageSize.ToString(), ["page"] = page.ToString()
+    };
+}
+<div class="container-fluid py-3">
+    <h1 class="h3 fw-bold">Storico Operazioni</h1>
+    <p class="text-muted">Consulta tutte le operazioni archiviate dei clienti.</p>
+    <div class="card shadow-sm mb-4"><div class="card-body">
+        <form method="get" asp-action="Index" class="gdr-search-form" role="search">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="gdr-search-bar">
+        <input asp-for="Search" aria-label="Cerca nello storico" maxlength="120" class="form-control gdr-search-input" placeholder="Cerca cliente o riferimento..." />
+        <button type="submit" class="btn btn-primary">Cerca</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Azzera</a>
+    </div>
+    <details class="gdr-filter-panel" open="@(!string.IsNullOrEmpty(Model.Category) || !string.IsNullOrEmpty(Model.Status) || Model.From.HasValue || Model.To.HasValue || Model.PageSize != 25)">
+        <summary>Filtri</summary>
+        <div class="gdr-filter-grid">
+            <div><label asp-for="Category" class="form-label">Tipologia</label><select asp-for="Category" class="form-select"><option value="">Tutte</option>@foreach(var category in Model.Categories){<option value="@category">@category</option>}</select></div>
+            <div><label asp-for="Status" class="form-label">Stato</label><select asp-for="Status" class="form-select"><option value="">Tutti</option><option>Archiviata</option><option>Rettificata</option><option>Annullata</option></select></div>
+            <div><label asp-for="From" class="form-label">Dal</label><input asp-for="From" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+            <div><label asp-for="To" class="form-label">Al</label><input asp-for="To" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+            <div><label asp-for="PageSize" class="form-label">Per pagina</label><select asp-for="PageSize" class="form-select"><option>10</option><option>25</option><option>50</option><option>100</option></select></div>
+        </div>
+    </details>
+</form>
+    </div></div>
+    <div class="d-flex justify-content-between mb-2 text-muted"><span>@Model.TotalResults operazioni trovate</span><span>Pagina @Model.Page di @Model.TotalPages</span></div>
+    <div class="card shadow-sm"><div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light"><tr><th>Data operazione</th><th>Cliente</th><th>Tipologia</th><th>Riferimento</th><th>Stato</th><th>Azioni</th></tr></thead>
+            <tbody>
+            @foreach(var op in Model.Rows)
+            {
+                <tr>
+                    <td>@op.OperationDate.ToString("dd/MM/yyyy")</td>
+                    <td>
+                        @if (!op.CustomerDeleted)
+                        { <a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@op.CustomerId" class="fw-semibold">@op.CustomerName</a> }
+                        else
+                        { <span>@op.CustomerName</span><div class="small text-muted">Cliente archiviato</div> }
+                    </td>
+                    <td>@op.Category</td><td class="small text-break">@op.Reference</td>
+                    <td>@op.Status</td>
+                    <td>
+                        @if (!op.CustomerDeleted)
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                <a asp-controller="CustomerArchive" asp-action="Details" asp-route-id="@op.Id" class="btn btn-sm btn-outline-primary">Dettagli</a>
+                                @if (op.BatchId.HasValue)
+                                { <a asp-controller="CustomerArchive" asp-action="Print" asp-route-id="@op.BatchId" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">PDF / Stampa</a> }
+                            </div>
+                        }
+                        else { <small class="text-muted">Anagrafica archiviata</small> }
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+        @if (Model.Rows.Count == 0) { <p class="text-center text-muted p-4 mb-0">Nessuna operazione corrisponde ai filtri.</p> }
+    </div></div>
+    <nav class="d-flex justify-content-center align-items-center gap-2 mt-4" aria-label="Paginazione storico">
+        @if (Model.Page > 1) { <a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page - 1)" class="btn btn-outline-secondary">Precedente</a> }
+        <span>@Model.Page / @Model.TotalPages</span>
+        @if (Model.Page < Model.TotalPages) { <a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page + 1)" class="btn btn-outline-secondary">Successiva</a> }
+    </nav>
+</div>

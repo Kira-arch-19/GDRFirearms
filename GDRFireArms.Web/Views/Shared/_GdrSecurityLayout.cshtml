@@ -1,0 +1,20 @@
+@{ Layout = null; }
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>@ViewData["Title"] - GDRFirearms</title>
+    <link rel="stylesheet" href="@Url.Content("~/lib/bootstrap/dist/css/bootstrap.min.css")" />
+    <style>
+        body { margin: 0; background: #f5f5f5; color: #262626; font-family: system-ui, sans-serif; }
+        header { background: #262626; color: white; padding: 18px 24px; font-size: 19px; font-weight: 700; }
+        main { max-width: 620px; margin: 44px auto; padding: 0 16px; }
+        .security-panel { background: white; border: 1px solid #dedede; border-radius: 8px; padding: 26px; }
+        .secret { overflow-wrap: anywhere; font-family: monospace; background: #f3f3f3; padding: 14px; user-select: all; }
+        .btn-outline-dark:hover { background: transparent; color: #262626; text-decoration: underline; }
+    </style>
+</head>
+<body><header>GDRFirearms</header><main><div class="security-panel">@RenderBody()</div></main></body>
+</html>

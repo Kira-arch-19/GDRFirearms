@@ -50,6 +50,4 @@
     Salva
 </button>
 
-<a asp-action="Index" class="btn btn-outline-secondary">
-    Annulla
-</a>
+<a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Annulla</a>

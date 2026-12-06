@@ -1,0 +1,132 @@
+﻿@model GDRFireArms.Web.Models.CustomerArchiveForm
+@using GDRFireArms.Domain.Entities
+@using GDRFireArms.Domain.Enums
+@{
+    ViewData["Title"]="Archivia operazioni";
+    var categories=(string[])ViewBag.Categories;
+    var products=(string[])ViewBag.Products;
+    var types=(string[])ViewBag.Types;
+    var documents=(List<CustomerDocument>)ViewBag.Documents;
+}
+<div class="container-fluid py-3">
+    <a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary mb-3">Torna al cliente</a>
+    <h1 class="h3">Aggiungi operazioni svolte</h1><p class="text-muted">@ViewBag.CustomerName</p>
+    <p class="alert alert-secondary">Archivio storico: registra soltanto operazioni già concluse. Non effettua vendite né verifica autorizzazioni.</p>
+    <noscript><div class="alert alert-warning">Attiva JavaScript per utilizzare i campi specifici dei prodotti.</div></noscript>
+    <form asp-action="Create" method="post">
+        <input asp-for="CustomerId" type="hidden" />
+        <div asp-validation-summary="All" class="text-danger"></div>
+        <div class="card shadow-sm mb-3"><div class="card-body"><label asp-for="OperationDate" class="form-label">Data operazioni</label><input asp-for="OperationDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required /></div></div>
+        <div class="card shadow-sm mb-3"><div class="card-body"><div id="archiveRows">
+        @for(int i=0;i<Model.Rows.Count;i++)
+        {
+            var r=Model.Rows[i];
+<div class="archive-row border rounded p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="row-title">Attività</h5><button type="button" class="btn btn-sm btn-outline-danger remove-row">Rimuovi</button></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Attività già svolta</label><select name="Rows[@(i)].Category" class="form-select" required><option value="">Seleziona</option>@foreach(var category in categories)
+{
+<option value="@category" selected="@(r.Category==category)">@category</option>
+}
+</select></div>
+        <div class="col-md-6"><label class="form-label">Prodotto</label><select name="Rows[@(i)].Product" class="form-select product" required><option value="">Seleziona</option>@foreach(var product in products)
+{
+<option value="@product" data-fields="@string.Join(",", ArchiveProductFields.For(product))" data-unit="@ArchiveProductFields.Unit(product)" data-model-label="@ArchiveProductFields.ModelLabel(product)" selected="@(r.Product==product)">@product</option>
+}
+</select></div>
+        <div class="col-md-4 d-none" data-product-field="ProductType"><label class="form-label">Tipologia</label><select name="Rows[@(i)].ProductType" class="form-select"><option value="">Non indicata</option>@foreach(var type in types)
+{
+<option value="@type" selected="@(r.ProductType==type)">@type</option>
+}
+</select></div>
+        <div class="col-md-4 d-none" data-product-field="Brand"><label class="form-label">Marca</label><input name="Rows[@(i)].Brand" class="form-control" maxlength="100" value="@r.Brand" /></div>
+        <div class="col-md-4 d-none" data-product-field="Model"><label class="form-label">Modello</label><input name="Rows[@(i)].Model" class="form-control" maxlength="100" value="@r.Model" /></div>
+        <div class="col-md-6 d-none" data-product-field="Caliber"><label class="form-label">Calibro</label><input name="Rows[@(i)].Caliber" class="form-control" maxlength="100" value="@r.Caliber" /></div>
+        <div class="col-md-6 d-none" data-product-field="SerialNumber"><label class="form-label">Matricola</label><input name="Rows[@(i)].SerialNumber" class="form-control" maxlength="100" value="@r.SerialNumber" /></div>
+        <div class="col-md-4 d-none" data-product-common="Quantity"><label class="form-label">Quantità</label><input name="Rows[@(i)].Quantity" class="form-control" inputmode="decimal" maxlength="15" value="@r.Quantity" required /></div>
+        <div class="col-md-4 d-none" data-product-common="Unit"><label class="form-label">Unità di misura</label><input class="form-control unit" value="pz" readonly /></div>
+        <div class="col-md-4 d-none" data-product-field="RoundCount"><label class="form-label">N. colpi (pz)</label><input name="Rows[@(i)].RoundCount" class="form-control" type="number" min="0" step="1" value="@r.RoundCount" /></div>
+        <div class="col-12"><label class="form-label">Documenti archiviati associati (facoltativi)</label>
+            <details class="border rounded p-2"><summary class="document-summary">Seleziona documenti</summary><div class="mt-2">
+            @foreach(var doc in documents)
+{
+<label class="d-flex gap-2 p-2"><input type="checkbox" class="form-check-input doc-option" name="Rows[@(i)].DocumentIds" value="@doc.Id" checked="@(r.DocumentIds.Contains(doc.Id))" /><span>@DocumentTypeCatalog.GetName(doc.Type) — @doc.DocumentNumber</span></label>
+}
+            @if(documents.Count==0)
+{
+<p class="text-muted p-2">Nessun documento in archivio.</p>
+}
+            </div></details><button type="button" class="btn btn-sm btn-outline-primary new-document mt-2">+ Registra documento</button>
+        </div>
+    </div>
+</div>
+        }
+        </div><button type="button" class="btn btn-outline-primary" id="addArchiveRow">+ Aggiungi attività</button></div></div>
+        <div class="d-flex justify-content-end gap-2"><a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">Annulla</a><button type="submit" class="btn btn-primary">Salva archivio e genera PDF</button></div>
+    </form>
+    <template id="archiveTemplate">
+<div class="archive-row border rounded p-3 mb-3">
+    <div class="d-flex justify-content-between align-items-center mb-3"><h5 class="row-title">Attività</h5><button type="button" class="btn btn-sm btn-outline-danger remove-row">Rimuovi</button></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label class="form-label">Attività già svolta</label><select name="Rows[0].Category" class="form-select" required><option value="">Seleziona</option>@foreach(var category in categories)
+{
+<option value="@category" >@category</option>
+}
+</select></div>
+        <div class="col-md-6"><label class="form-label">Prodotto</label><select name="Rows[0].Product" class="form-select product" required><option value="">Seleziona</option>@foreach(var product in products)
+{
+<option value="@product" data-fields="@string.Join(",", ArchiveProductFields.For(product))" data-unit="@ArchiveProductFields.Unit(product)" data-model-label="@ArchiveProductFields.ModelLabel(product)" >@product</option>
+}
+</select></div>
+        <div class="col-md-4 d-none" data-product-field="ProductType"><label class="form-label">Tipologia</label><select name="Rows[0].ProductType" class="form-select"><option value="">Non indicata</option>@foreach(var type in types)
+{
+<option value="@type" >@type</option>
+}
+</select></div>
+        <div class="col-md-4 d-none" data-product-field="Brand"><label class="form-label">Marca</label><input name="Rows[0].Brand" class="form-control" maxlength="100" value="" /></div>
+        <div class="col-md-4 d-none" data-product-field="Model"><label class="form-label">Modello</label><input name="Rows[0].Model" class="form-control" maxlength="100" value="" /></div>
+        <div class="col-md-6 d-none" data-product-field="Caliber"><label class="form-label">Calibro</label><input name="Rows[0].Caliber" class="form-control" maxlength="100" value="" /></div>
+        <div class="col-md-6 d-none" data-product-field="SerialNumber"><label class="form-label">Matricola</label><input name="Rows[0].SerialNumber" class="form-control" maxlength="100" value="" /></div>
+        <div class="col-md-4 d-none" data-product-common="Quantity"><label class="form-label">Quantità</label><input name="Rows[0].Quantity" class="form-control" inputmode="decimal" maxlength="15" value="1" required /></div>
+        <div class="col-md-4 d-none" data-product-common="Unit"><label class="form-label">Unità di misura</label><input class="form-control unit" value="pz" readonly /></div>
+        <div class="col-md-4 d-none" data-product-field="RoundCount"><label class="form-label">N. colpi (pz)</label><input name="Rows[0].RoundCount" class="form-control" type="number" min="0" step="1" value="" /></div>
+        <div class="col-12"><label class="form-label">Documenti archiviati associati (facoltativi)</label>
+            <details class="border rounded p-2"><summary class="document-summary">Seleziona documenti</summary><div class="mt-2">
+            @foreach(var doc in documents)
+{
+<label class="d-flex gap-2 p-2"><input type="checkbox" class="form-check-input doc-option" name="Rows[0].DocumentIds" value="@doc.Id"  /><span>@DocumentTypeCatalog.GetName(doc.Type) — @doc.DocumentNumber</span></label>
+}
+            @if(documents.Count==0)
+{
+<p class="text-muted p-2">Nessun documento in archivio.</p>
+}
+            </div></details><button type="button" class="btn btn-sm btn-outline-primary new-document mt-2">+ Registra documento</button>
+        </div>
+    </div>
+</div>
+    </template>
+
+    <dialog id="archiveDocumentDialog" class="border-0 rounded shadow p-4" style="width:620px;max-width:95vw">
+        <form id="archiveDocumentForm" method="post" asp-controller="CustomerDocuments" asp-action="Create" enctype="multipart/form-data">
+            <h4>Registra documento in anagrafica</h4>
+            <input type="hidden" name="CustomerId" value="@Model.CustomerId" /><input type="hidden" name="returnJson" value="true" />
+            <div class="alert alert-danger d-none" id="archiveDocumentError"></div>
+            <div class="row g-3">
+                <div class="col-md-6"><label class="form-label">Tipologia</label><select name="Type" class="form-select" required>@foreach(var type in DocumentTypeCatalog.RegistrationTypes)
+{
+<option value="@type">@DocumentTypeCatalog.GetName(type)</option>
+}
+</select></div>
+                <div class="col-md-6"><label class="form-label">Numero</label><input name="DocumentNumber" maxlength="100" class="form-control" required /></div>
+                <div class="col-12"><label class="form-label">Rilasciato da</label><input name="IssuedBy" maxlength="200" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">Data rilascio</label><input name="IssueDate" type="date" class="form-control" required /></div>
+                <div class="col-md-6"><label class="form-label">Scadenza</label><input name="ExpirationDate" type="date" class="form-control" /></div>
+                <div class="col-12"><label class="form-label">Fotocopie</label><input name="files" type="file" accept=".pdf,.jpg,.jpeg,.png" multiple class="form-control" /></div>
+            </div>
+            <p class="text-muted small mt-3">Il documento viene salvato nell'anagrafica anche se annulli la registrazione storica.</p>
+            <div class="d-flex justify-content-end gap-2"><button type="button" class="btn btn-outline-secondary" id="closeArchiveDocument">Annulla</button><button type="submit" class="btn btn-primary">Salva e associa</button></div>
+        </form>
+    </dialog>
+
+</div>
+@section Scripts { <script src="~/js/customer-archive.js" asp-append-version="true"></script> }

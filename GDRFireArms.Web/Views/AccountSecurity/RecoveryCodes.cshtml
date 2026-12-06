@@ -1,0 +1,12 @@
+@model string[]
+@{ Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml"; ViewData["Title"] = "Codici di recupero"; }
+<h1 class="h4 mb-3">2FA attivata</h1>
+<p>Conserva questi dieci codici di recupero in un luogo sicuro, separato dal telefono. Ogni codice vale per un solo accesso. Non saranno mostrati nuovamente.</p>
+<div class="row g-2 mb-4">
+    @foreach (var code in Model)
+    {
+        <div class="col-6"><div class="secret">@code</div></div>
+    }
+</div>
+<p>La sessione precedente è stata chiusa. Accedi nuovamente con password e Authenticator.</p>
+<a class="btn btn-dark w-100" href="@Url.Action("Login", "Account", new { area = "" })">Vai al login</a>

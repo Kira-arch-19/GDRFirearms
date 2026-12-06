@@ -1,0 +1,27 @@
+﻿@model GDRFireArms.Web.Models.OperationRevisionViewModel
+@{ ViewData["Title"] = Model.Action == "Annullamento" ? "Annulla registrazione" : "Rettifica registrazione"; }
+<div class="container-fluid py-3">
+    <a asp-controller="CustomerArchive" asp-action="Details" asp-route-id="@Model.OperationId" class="btn btn-outline-secondary mb-3">Torna al dettaglio</a>
+    <div class="card shadow-sm"><div class="card-body p-4">
+        <h1 class="h3">@ViewData["Title"]</h1>
+        <p class="text-muted text-break">@ViewBag.Reference</p>
+        <div class="alert alert-info">L'originale e il PDF storico rimangono invariati. Questa registrazione aggiunge una rettifica o un annullamento amministrativo.</div>
+        <form asp-action="Review" method="post">
+            <input asp-for="OperationId" type="hidden" />
+            <input asp-for="ExpectedVersion" type="hidden" />
+            <input asp-for="Action" type="hidden" />
+            <div asp-validation-summary="All" class="text-danger"></div>
+            <label asp-for="Reason" class="form-label">Motivo</label>
+            <textarea asp-for="Reason" maxlength="500" rows="3" required class="form-control mb-3"></textarea>
+            @if (Model.Action == "Rettifica")
+            {
+                <label asp-for="Correction" class="form-label">Rettifica amministrativa</label>
+                <textarea asp-for="Correction" maxlength="2000" rows="6" required class="form-control mb-3"></textarea>
+            }
+            <div class="d-flex justify-content-end gap-2">
+                <a asp-controller="CustomerArchive" asp-action="Details" asp-route-id="@Model.OperationId" class="btn btn-outline-secondary">Indietro</a>
+                <button class="btn @(Model.Action == "Annullamento" ? "btn-danger" : "btn-primary")" type="submit">Conferma @Model.Action.ToLowerInvariant()</button>
+            </div>
+        </form>
+    </div></div>
+</div>

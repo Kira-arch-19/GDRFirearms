@@ -1,0 +1,16 @@
+@{ Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml"; ViewData["Title"] = "Attiva 2FA"; }
+<h1 class="h4 mb-3">Configura Authenticator</h1>
+<p>Nell'app seleziona l'aggiunta manuale di un account, il tipo basato sul tempo, quindi inserisci i dati seguenti.</p>
+<p class="mb-1"><strong>Account:</strong> GDRFirearms — @ViewBag.Email</p>
+<div class="secret mb-3">@ViewBag.Key</div>
+<p class="text-muted">La chiave è riservata: non condividerla e non inviarla via email. Usa solo il tuo dispositivo.</p>
+@if (ViewBag.Error is string error) { <div class="alert alert-danger">@error</div> }
+<form action="@Url.Action("Enable", "AccountSecurity", new { area = "" })" method="post">
+    @Html.AntiForgeryToken()
+    <label for="password" class="form-label">Password attuale</label>
+    <input id="password" name="password" type="password" maxlength="1024" class="form-control mb-3" autocomplete="current-password" required />
+    <label for="code" class="form-label">Codice di 6 cifre</label>
+    <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="form-control mb-3" required />
+    <button type="submit" class="btn btn-dark w-100">Attiva 2FA</button>
+</form>
+<a class="link-dark d-inline-block mt-3" href="@Url.Action("Index", "AccountSecurity", new { area = "" })">Annulla configurazione</a>

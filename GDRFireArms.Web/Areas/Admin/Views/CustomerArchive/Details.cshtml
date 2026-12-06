@@ -1,0 +1,89 @@
+@model GDRFireArms.Web.Models.CustomerArchiveDetails
+@{
+    ViewData["Title"]="Dettaglio operazione";
+    var d=Model.Detail;
+    var revisions = ViewBag.OperationRevisions as IReadOnlyList<GDRFireArms.Domain.Entities.CustomerOperationRevision> ?? Array.Empty<GDRFireArms.Domain.Entities.CustomerOperationRevision>();
+    var cancelled = revisions.FirstOrDefault()?.Action == "Annullamento";
+}
+<div class="container-fluid py-3">
+    <a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@Model.Customer.Id" class="btn btn-outline-secondary mb-3">Torna al cliente</a>
+    @if(TempData["Success"] is string msg)
+{
+<div class="alert alert-success">@msg</div>
+}
+        <section id="operationRevisions" class="card shadow-sm mb-4"><div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <h4>Stato registrazione</h4>
+            @if(cancelled){ <span class="badge bg-danger">Annullata</span> }
+            else if(revisions.Count > 0){ <span class="badge bg-warning text-dark">Rettificata</span> }
+            else { <span class="badge bg-success">Archiviata</span> }
+        </div>
+        @if (!cancelled)
+        {
+            <div class="d-flex gap-2 flex-wrap my-3">
+
+                <a asp-controller="OperationRevisions" asp-action="Review" asp-route-id="@Model.Operation.Id" asp-route-kind="Annullamento" class="btn btn-outline-danger">Annulla</a>
+            </div>
+        }
+        @foreach(var revision in revisions)
+        {
+            <div class="border rounded p-3 mb-2">
+                <strong>@revision.Action — versione @revision.Version</strong>
+                <div class="text-muted small">@revision.CreatedAt.ToString("dd/MM/yyyy HH:mm:ss") UTC · Operatore @revision.ActorId</div>
+                <div class="text-break" style="white-space:pre-wrap">@revision.Reason</div>
+                @if(!string.IsNullOrEmpty(revision.Correction)){ <div class="text-break" style="white-space:pre-wrap">@revision.Correction</div> }
+            </div>
+        }
+        <p class="small text-muted mb-0">I dati originali restano conservati. La stampa puo utilizzare una versione con impaginazione aggiornata; il PDF originale e sempre consultabile.</p>
+    </div></section>
+    <div class="card shadow-sm mb-4"><div class="card-body p-4">
+        <h1 class="h3">@Model.Operation.Category</h1><p>@Model.Customer.FullName — @Model.Operation.OperationDate.ToString("dd/MM/yyyy")</p>
+        <p class="text-muted text-break">@Model.Operation.Reference</p>
+        @if(d is not null){
+            <dl class="row">
+                <dt class="col-sm-4">Prodotto</dt><dd class="col-sm-8">@d.Product</dd>
+                @if(!string.IsNullOrWhiteSpace(d.ProductType))
+                {
+                    <dt class="col-sm-4">Tipologia</dt><dd class="col-sm-8">@d.ProductType</dd>
+                }
+                @if(!string.IsNullOrWhiteSpace(d.Brand))
+                {
+                    <dt class="col-sm-4">Marca</dt><dd class="col-sm-8">@d.Brand</dd>
+                }
+                @if(!string.IsNullOrWhiteSpace(d.Model))
+                {
+                    <dt class="col-sm-4">@GDRFireArms.Domain.Entities.ArchiveProductFields.ModelLabel(d.Product)</dt><dd class="col-sm-8">@d.Model</dd>
+                }
+                @if(!string.IsNullOrWhiteSpace(d.Caliber))
+                {
+                    <dt class="col-sm-4">Calibro</dt><dd class="col-sm-8">@d.Caliber</dd>
+                }
+                @if(!string.IsNullOrWhiteSpace(d.SerialNumber))
+                {
+                    <dt class="col-sm-4">Matricola</dt><dd class="col-sm-8">@d.SerialNumber</dd>
+                }
+                <dt class="col-sm-4">Quantità</dt><dd class="col-sm-8">@d.Quantity.ToString("0.###") @d.Unit</dd>
+                @if(d.RoundCount.HasValue)
+                {
+                    <dt class="col-sm-4">N. colpi (pz)</dt><dd class="col-sm-8">@d.RoundCount.Value</dd>
+                }
+            </dl>
+            <a asp-action="Print" asp-route-id="@d.BatchId" target="_blank" rel="noopener" class="btn btn-primary">Apri PDF / Stampa registrazione</a>
+            <a asp-action="Print" asp-route-id="@d.BatchId" asp-route-original="true" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary">PDF originale</a>
+        }
+else
+{
+<p class="alert alert-secondary">Registrazione precedente: non sono disponibili i dettagli strutturati o il PDF storico.</p>
+}
+    </div></div>
+    <div class="card shadow-sm"><div class="card-body p-4"><h4>Documenti associati al momento dell'archiviazione</h4>
+        @foreach(var doc in Model.Documents)
+{
+<div class="border rounded p-3 mb-2"><strong>@doc.Type — @doc.Number</strong><div>Rilasciato da: @doc.IssuedBy</div><div>Rilascio: @doc.IssueDate.ToString("dd/MM/yyyy")</div><div>Scadenza: @(doc.ExpirationDate?.ToString("dd/MM/yyyy")??"-")</div><a asp-controller="CustomerDocumentAttachments" asp-action="Index" asp-route-documentId="@doc.Id">Fotocopie attuali in archivio</a></div>
+}
+        @if(Model.Documents.Count==0)
+{
+<p class="text-muted">Nessun documento storico disponibile.</p>
+}
+    </div></div>
+</div>

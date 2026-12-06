@@ -1,4 +1,4 @@
-﻿@model GDRFireArms.Web.Models.CustomerListViewModel
+@model GDRFireArms.Web.Models.CustomerListViewModel
 
 @{
     ViewData["Title"] = "Anagrafiche clienti";
@@ -7,7 +7,6 @@
     {
         ["search"] = Model.Search,
         ["city"] = Model.City,
-        ["status"] = Model.Status,
         ["sort"] = Model.Sort,
         ["from"] = Model.From?.ToString("yyyy-MM-dd") ?? "",
         ["to"] = Model.To?.ToString("yyyy-MM-dd") ?? "",
@@ -18,20 +17,15 @@
 
 <div class="container-fluid py-3">
 
-    <div class="d-flex justify-content-between
-                align-items-center flex-wrap gap-3 mb-4">
-
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
         <div>
-            <h1 class="fw-bold">Anagrafiche clienti</h1>
-            <p class="text-muted mb-0">
-                Consulta e gestisci le anagrafiche.
-            </p>
+            <h1 class="fw-bold mb-1">Anagrafiche clienti</h1>
+            <p class="text-muted mb-0">Ricerca e gestione clienti</p>
         </div>
 
         <a asp-action="Create" class="btn btn-primary">
             + Nuovo cliente
         </a>
-
     </div>
 
     @if (TempData["Success"] is string message)
@@ -39,269 +33,70 @@
         <div class="alert alert-success">@message</div>
     }
 
-    <div class="row g-3 mb-4">
-
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Clienti totali</small>
-                    <h2 class="fw-bold">@Model.TotalCustomers</h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Clienti attivi</small>
-                    <h2 class="fw-bold text-success">
-                        @Model.ActiveCustomers
-                    </h2>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card shadow-sm">
-                <div class="card-body">
-                    <small class="text-muted">Disattivati</small>
-                    <h2 class="fw-bold text-secondary">
-                        @Model.InactiveCustomers
-                    </h2>
-                </div>
-            </div>
-        </div>
-
+    <div class="card shadow-sm mb-4 customer-search-toolbar">
+        <div class="card-body">
+            <form method="get" asp-action="Index" class="gdr-search-form" role="search">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <div class="gdr-search-bar">
+        <input asp-for="Search" aria-label="Cerca clienti" maxlength="120" class="form-control gdr-search-input" placeholder="Nome, cognome, telefono..." />
+        <button type="submit" class="btn btn-primary">Cerca</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Azzera</a>
     </div>
-
-    <div class="card shadow-sm mb-4">
-        <div class="card-body p-4">
-
-            <h5 class="mb-3">Ricerca e filtri</h5>
-
-            <form method="get" asp-action="Index">
-
-                <div asp-validation-summary="All"
-                     class="text-danger"></div>
-
-                <div class="row g-3">
-
-                    <div class="col-lg-6">
-
-                        <label class="form-label">
-                            Ricerca generale
-                        </label>
-
-                        <input asp-for="Search"
-                               maxlength="120"
-                               class="form-control"
-                               placeholder="Nome, cognome, telefono..." />
-
-                    </div>
-
-                    <div class="col-lg-3">
-
-                        <label class="form-label">Stato</label>
-
-                        <select asp-for="Status"
-                                class="form-select">
-
-                            <option value="all">Tutti</option>
-                            <option value="active">Attivi</option>
-                            <option value="inactive">Disattivati</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="col-lg-3">
-
-                        <label class="form-label">Residenza</label>
-
-                        <select asp-for="City" class="form-select">
-
-                            <option value="">Tutte</option>
-
-                            @foreach (var city in Model.Cities)
-                            {
-                                <option value="@city">@city</option>
-                            }
-
-                        </select>
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label class="form-label">
-                            Inserito dal
-                        </label>
-
-                        <input asp-for="From"
-                               type="date"
-                               asp-format="{0:yyyy-MM-dd}"
-                               class="form-control" />
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label class="form-label">
-                            Inserito al
-                        </label>
-
-                        <input asp-for="To"
-                               type="date"
-                               asp-format="{0:yyyy-MM-dd}"
-                               class="form-control" />
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label class="form-label">
-                            Ordinamento
-                        </label>
-
-                        <select asp-for="Sort" class="form-select">
-
-                            <option value="az">Cognome A-Z</option>
-                            <option value="za">Cognome Z-A</option>
-                            <option value="new">Piu recenti</option>
-                            <option value="old">Meno recenti</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label class="form-label">
-                            Risultati per pagina
-                        </label>
-
-                        <select asp-for="PageSize"
-                                class="form-select">
-
-                            <option value="10">10</option>
-                            <option value="25">25</option>
-                            <option value="50">50</option>
-                            <option value="100">100</option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-                <div class="d-flex gap-2 mt-4">
-
-                    <button class="btn btn-primary" type="submit">
-                        Cerca
-                    </button>
-
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-
-                        Azzera filtri
-
-                    </a>
-
-                </div>
-
-            </form>
-
+    <details class="gdr-filter-panel" open="@(!string.IsNullOrEmpty(Model.City) || Model.Sort != "az" || Model.From.HasValue || Model.To.HasValue || Model.PageSize != 25)">
+        <summary>Filtri</summary>
+        <div class="gdr-filter-grid">
+            <div><label asp-for="City" class="form-label">Residenza</label><select asp-for="City" class="form-select"><option value="">Tutte</option>@foreach(var city in Model.Cities){<option value="@city">@city</option>}</select></div>
+            <div><label asp-for="Sort" class="form-label">Ordina per</label><select asp-for="Sort" class="form-select"><option value="az">Cognome A-Z</option><option value="za">Cognome Z-A</option><option value="new">Più recenti</option><option value="old">Meno recenti</option></select></div>
+            <div><label asp-for="From" class="form-label">Dal</label><input asp-for="From" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+            <div><label asp-for="To" class="form-label">Al</label><input asp-for="To" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+            <div><label asp-for="PageSize" class="form-label">Per pagina</label><select asp-for="PageSize" class="form-select"><option>10</option><option>25</option><option>50</option><option>100</option></select></div>
+        </div>
+    </details>
+</form>
         </div>
     </div>
 
-    <div class="d-flex justify-content-between mb-3">
+    <div class="d-flex justify-content-between mb-3 flex-wrap gap-2">
 
-        <span class="text-muted">
-            @Model.TotalResults clienti trovati
-        </span>
-
-        <span class="text-muted">
-            Pagina @Model.Page di @Model.TotalPages
-        </span>
-
+        <span class="text-muted">Pagina @Model.Page di @Model.TotalPages</span>
     </div>
 
     <div class="card shadow-sm">
-
         <div class="table-responsive">
-
             <table class="table table-hover align-middle mb-0">
-
                 <thead class="table-light">
-
                     <tr>
                         <th>Cliente</th>
                         <th>Telefono</th>
                         <th>Residenza</th>
-                        <th>Stato</th>
                         <th>Azioni</th>
                     </tr>
-
                 </thead>
-
                 <tbody>
-
                     @foreach (var customer in Model.Customers)
                     {
                         <tr>
-
                             <td>
-
                                 <a asp-controller="CustomerProfile"
                                    asp-action="Details"
                                    asp-route-id="@customer.Id"
                                    class="fw-semibold text-decoration-none">
-
                                     @customer.LastName @customer.FirstName
-
                                 </a>
-
                             </td>
-
                             <td>@(customer.PhoneNumber ?? "-")</td>
-
                             <td>@(customer.ResidenceCity ?? "-")</td>
-
                             <td>
-
-                                @if (customer.IsActive)
-                                {
-                                    <span class="badge bg-success">
-                                        Attivo
-                                    </span>
-                                }
-                                else
-                                {
-                                    <span class="badge bg-secondary">
-                                        Disattivato
-                                    </span>
-                                }
-
-                            </td>
-
-                            <td>
-
                                 <a asp-controller="CustomerProfile"
                                    asp-action="Details"
                                    asp-route-id="@customer.Id"
                                    class="btn btn-sm btn-outline-primary">
-
                                     Dettagli
-
                                 </a>
-
                             </td>
-
                         </tr>
                     }
-
                 </tbody>
-
             </table>
 
             @if (!Model.Customers.Any())
@@ -310,70 +105,35 @@
                     Nessun cliente corrisponde ai filtri.
                 </div>
             }
-
         </div>
-
     </div>
 
-    <nav class="mt-4"
-         aria-label="Paginazione clienti">
-
+    <nav class="mt-4" aria-label="Paginazione clienti">
         <ul class="pagination justify-content-center">
-
             @if (Model.Page > 1)
             {
                 <li class="page-item">
-                    <a asp-action="Index"
-                       asp-all-route-data="@RouteFor(1)"
-                       class="page-link">
-
-                        Prima
-
-                    </a>
+                    <a asp-action="Index" asp-all-route-data="@RouteFor(1)" class="page-link">Prima</a>
                 </li>
-
                 <li class="page-item">
-                    <a asp-action="Index"
-                       asp-all-route-data="@RouteFor(Model.Page - 1)"
-                       class="page-link">
-
-                        Precedente
-
-                    </a>
+                    <a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page - 1)" class="page-link">Precedente</a>
                 </li>
             }
 
             <li class="page-item active">
-                <span class="page-link">
-                    @Model.Page
-                </span>
+                <span class="page-link">@Model.Page</span>
             </li>
 
             @if (Model.Page < Model.TotalPages)
             {
                 <li class="page-item">
-                    <a asp-action="Index"
-                       asp-all-route-data="@RouteFor(Model.Page + 1)"
-                       class="page-link">
-
-                        Successiva
-
-                    </a>
+                    <a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page + 1)" class="page-link">Successiva</a>
                 </li>
-
                 <li class="page-item">
-                    <a asp-action="Index"
-                       asp-all-route-data="@RouteFor(Model.TotalPages)"
-                       class="page-link">
-
-                        Ultima
-
-                    </a>
+                    <a asp-action="Index" asp-all-route-data="@RouteFor(Model.TotalPages)" class="page-link">Ultima</a>
                 </li>
             }
-
         </ul>
-
     </nav>
 
 </div>

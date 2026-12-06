@@ -1,0 +1,12 @@
+[Unit]
+Description=GDRFirearms encrypted maintenance backup
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+User=root
+EnvironmentFile=/etc/gdrfirearms/backup.env
+WorkingDirectory=/opt/gdrfirearms/production
+ExecStart=/bin/bash /opt/gdrfirearms/production/backup.sh
+UMask=0077

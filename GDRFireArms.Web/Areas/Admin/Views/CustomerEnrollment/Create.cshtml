@@ -1,0 +1,74 @@
+﻿@model GDRFireArms.Web.Models.CustomerEnrollmentViewModel
+@using GDRFireArms.Domain.Enums
+@{
+    ViewData["Title"] = "Nuovo cliente";
+}
+<div class="container-fluid py-3">
+    <h1 class="h3 mb-4">Nuovo cliente</h1>
+    <form asp-action="Create" method="post" enctype="multipart/form-data" id="enrollmentForm">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+        <section class="card shadow-sm mb-4"><div class="card-body p-4">
+            <h4 class="mb-3">Dati anagrafici</h4>
+            <div class="row g-3">
+                <div class="col-md-6"><label asp-for="FirstName" class="form-label"></label><input asp-for="FirstName" class="form-control" required maxlength="100" /></div>
+                <div class="col-md-6"><label asp-for="LastName" class="form-label"></label><input asp-for="LastName" class="form-control" required maxlength="100" /></div>
+                <div class="col-md-6"><label asp-for="BirthPlace" class="form-label"></label><input asp-for="BirthPlace" class="form-control" maxlength="150" /></div>
+                <div class="col-md-6"><label asp-for="BirthDate" class="form-label"></label><input asp-for="BirthDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
+                <div class="col-md-6"><label asp-for="ResidenceCity" class="form-label"></label><input asp-for="ResidenceCity" class="form-control" maxlength="150" /></div>
+                <div class="col-md-6"><label asp-for="Address" class="form-label"></label><input asp-for="Address" class="form-control" maxlength="250" /></div>
+                <div class="col-md-6"><label asp-for="PhoneNumber" class="form-label"></label><input asp-for="PhoneNumber" type="tel" class="form-control" maxlength="30" /></div>
+            </div>
+        </div></section>
+        @if (User.IsInRole("Admin"))
+        {
+            <section class="card shadow-sm mb-4"><div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3"><h4 class="mb-0">Documenti cliente</h4><span id="documentCount" class="text-muted"></span></div>
+                <p class="text-muted">Puoi aggiungere più documenti e più fotocopie per ciascuno, oppure salvare soltanto l'anagrafica.</p>
+                <div id="documentRows">
+                    @for (int i = 0; i < Model.Documents.Count; i++)
+                    {
+                        var row = Model.Documents[i];
+                        <div class="document-row border rounded p-3 mb-3">
+                            <div class="d-flex justify-content-between mb-3"><h5 class="row-title">Documento @(i+1)</h5><button type="button" class="btn btn-sm btn-outline-danger remove-row">Rimuovi</button></div>
+                            <div class="row g-3">
+                                <div class="col-md-4"><label class="form-label">Tipologia</label><select class="form-select" name="Documents[@(i)].Type" required><option value="">Seleziona</option>@foreach(var type in DocumentTypeCatalog.RegistrationTypes)
+{
+<option value="@type" selected="@(row.Type == type)">@DocumentTypeCatalog.GetName(type)</option>
+}
+</select></div>
+                                <div class="col-md-4"><label class="form-label">Numero</label><input class="form-control" name="Documents[@(i)].DocumentNumber" value="@row.DocumentNumber" maxlength="100" required /></div>
+                                <div class="col-md-4"><label class="form-label">Rilasciato da</label><input class="form-control" name="Documents[@(i)].IssuedBy" value="@row.IssuedBy" maxlength="200" required /></div>
+                                <div class="col-md-6"><label class="form-label">Data di rilascio</label><input type="date" class="form-control" name="Documents[@(i)].IssueDate" value="@(row.IssueDate?.ToString("yyyy-MM-dd"))" required /></div>
+                                <div class="col-md-6"><label class="form-label">Scadenza</label><input type="date" class="form-control" name="Documents[@(i)].ExpirationDate" value="@(row.ExpirationDate?.ToString("yyyy-MM-dd"))" /></div>
+                                <div class="col-12"><label class="form-label">Fotocopie e allegati</label><input type="file" class="form-control" name="Documents[@(i)].Files" accept=".pdf,.jpg,.jpeg,.png" multiple /><small class="text-muted file-count"></small></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <button type="button" id="addDocument" class="btn btn-outline-primary">+ Aggiungi documento</button>
+                <small class="d-block text-muted mt-2">PDF, JPG, JPEG, PNG. Max 5 file per documento, 10 MB per file e 50 MB complessivi.</small>
+            </div></section>
+            <template id="documentTemplate">
+                <div class="document-row border rounded p-3 mb-3">
+                    <div class="d-flex justify-content-between mb-3"><h5 class="row-title"></h5><button type="button" class="btn btn-sm btn-outline-danger remove-row">Rimuovi</button></div>
+                    <div class="row g-3">
+                        <div class="col-md-4"><label class="form-label">Tipologia</label><select class="form-select" name="Documents[0].Type" required><option value="">Seleziona</option>@foreach(var type in DocumentTypeCatalog.RegistrationTypes)
+{
+<option value="@type">@DocumentTypeCatalog.GetName(type)</option>
+}
+</select></div>
+                        <div class="col-md-4"><label class="form-label">Numero</label><input class="form-control" name="Documents[0].DocumentNumber" maxlength="100" required /></div>
+                        <div class="col-md-4"><label class="form-label">Rilasciato da</label><input class="form-control" name="Documents[0].IssuedBy" maxlength="200" required /></div>
+                        <div class="col-md-6"><label class="form-label">Data di rilascio</label><input type="date" class="form-control" name="Documents[0].IssueDate" required /></div>
+                        <div class="col-md-6"><label class="form-label">Scadenza</label><input type="date" class="form-control" name="Documents[0].ExpirationDate" /></div>
+                        <div class="col-12"><label class="form-label">Fotocopie e allegati</label><input type="file" class="form-control" name="Documents[0].Files" accept=".pdf,.jpg,.jpeg,.png" multiple /><small class="text-muted file-count"></small></div>
+                    </div>
+                </div>
+            </template>
+        }
+        <div class="d-flex justify-content-end gap-2"><a asp-controller="Customer" asp-action="Index" class="btn btn-outline-secondary">Annulla</a><button type="submit" class="btn btn-primary">Salva cliente</button></div>
+    </form>
+</div>
+@section Scripts {
+<script src="~/js/customer-enrollment.js" asp-append-version="true"></script>
+}

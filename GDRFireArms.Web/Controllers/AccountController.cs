@@ -40,6 +40,7 @@ public class AccountController : Controller
     [HttpPost]
     [AllowAnonymous]
     [ValidateAntiForgeryToken]
+    [Microsoft.AspNetCore.RateLimiting.EnableRateLimiting("gdr-auth")]
     public async Task<IActionResult> Login(
         LoginViewModel model)
     {
@@ -57,6 +58,9 @@ public class AccountController : Controller
                     model.Password,
                     isPersistent: false,
                     lockoutOnFailure: true);
+
+            if (result.RequiresTwoFactor)
+                return RedirectToAction("Index", "TwoFactor", new { area = "", returnUrl = model.ReturnUrl });
 
             if (result.Succeeded)
             {

@@ -14,8 +14,6 @@ public class CustomerListViewModel
 
     public string City { get; set; } = "";
 
-    public string Status { get; set; } = "all";
-
     public string Sort { get; set; } = "az";
 
     public DateOnly? From { get; set; }
@@ -27,10 +25,6 @@ public class CustomerListViewModel
     public int PageSize { get; set; } = 25;
 
     public int TotalCustomers { get; set; }
-
-    public int ActiveCustomers { get; set; }
-
-    public int InactiveCustomers { get; set; }
 
     public int TotalResults { get; set; }
 

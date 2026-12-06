@@ -11,6 +11,8 @@ public class CustomerDocumentAttachmentConfiguration
         EntityTypeBuilder<CustomerDocumentAttachment> builder)
     {
         builder.ToTable("CustomerDocumentAttachments");
+        builder.HasQueryFilter(x => !x.IsDeleted);
+        builder.Property(x => x.IsDeleted).HasDefaultValue(false);
 
         builder.HasKey(x => x.Id);
 

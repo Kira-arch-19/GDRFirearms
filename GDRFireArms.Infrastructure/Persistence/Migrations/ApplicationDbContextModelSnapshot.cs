@@ -22,6 +22,66 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.AdministrativeAuditEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActorName")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("AfterProtected")
+                        .HasColumnType("text");
+
+                    b.Property<string>("BeforeProtected")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("character varying(150)");
+
+                    b.Property<Guid?>("RevertsId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TargetId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("UndoKind")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("RevertsId")
+                        .IsUnique();
+
+                    b.HasIndex("EntityName", "TargetId", "CreatedAt");
+
+                    b.ToTable("AdministrativeAuditEvents", (string)null);
+                });
+
             modelBuilder.Entity("GDRFireArms.Domain.Entities.AdministrativeDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -229,6 +289,44 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                     b.ToTable("CustomerActivities", (string)null);
                 });
 
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerArchiveBatch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid");
+
+                    b.Property<byte[]>("LayoutPdfContent")
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTime?>("LayoutPdfGeneratedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("OperationDate")
+                        .HasColumnType("date");
+
+                    b.Property<byte[]>("PdfContent")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<Guid>("RecordedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CustomerId", "OperationDate");
+
+                    b.ToTable("CustomerArchiveBatches", (string)null);
+                });
+
             modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -286,6 +384,11 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
 
                     b.Property<Guid>("CustomerDocumentId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDeleted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("OriginalFileName")
                         .IsRequired()
@@ -351,6 +454,126 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                     b.ToTable("CustomerOperations", (string)null);
                 });
 
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationDetail", b =>
+                {
+                    b.Property<Guid>("CustomerOperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Brand")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Caliber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("DocumentsJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Product")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProductType")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Quantity")
+                        .HasPrecision(18, 3)
+                        .HasColumnType("numeric(18,3)");
+
+                    b.Property<int?>("RoundCount")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SerialNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Unit")
+                        .IsRequired()
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)");
+
+                    b.HasKey("CustomerOperationId");
+
+                    b.HasIndex("BatchId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("CustomerOperationDetails", (string)null);
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationDocument", b =>
+                {
+                    b.Property<Guid>("CustomerOperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("CustomerDocumentId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("CustomerOperationId", "CustomerDocumentId");
+
+                    b.HasIndex("CustomerDocumentId");
+
+                    b.ToTable("CustomerOperationDocuments", (string)null);
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationRevision", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Correction")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OperationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OperationId", "Version")
+                        .IsUnique();
+
+                    b.ToTable("CustomerOperationRevisions", (string)null);
+                });
+
             modelBuilder.Entity("GDRFireArms.Infrastructure.Identity.ApplicationUser", b =>
                 {
                     b.Property<Guid>("Id")
@@ -379,6 +602,9 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                         .HasColumnType("text");
 
                     b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsArchived")
                         .HasColumnType("boolean");
 
                     b.Property<string>("LastName")
@@ -560,6 +786,14 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.AdministrativeAuditEvent", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.AdministrativeAuditEvent", null)
+                        .WithMany()
+                        .HasForeignKey("RevertsId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("GDRFireArms.Domain.Entities.AdministrativeDocument", b =>
                 {
                     b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
@@ -570,6 +804,15 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                 });
 
             modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerActivity", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerArchiveBatch", b =>
                 {
                     b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
                         .WithMany()
@@ -605,6 +848,45 @@ namespace GDRFireArms.Infrastructure.Persistence.Migrations
                     b.HasOne("GDRFireArms.Domain.Entities.Customer", null)
                         .WithMany()
                         .HasForeignKey("CustomerId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationDetail", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.CustomerArchiveBatch", null)
+                        .WithMany()
+                        .HasForeignKey("BatchId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GDRFireArms.Domain.Entities.CustomerOperation", null)
+                        .WithOne()
+                        .HasForeignKey("GDRFireArms.Domain.Entities.CustomerOperationDetail", "CustomerOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationDocument", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.CustomerDocument", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerDocumentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GDRFireArms.Domain.Entities.CustomerOperation", null)
+                        .WithMany()
+                        .HasForeignKey("CustomerOperationId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GDRFireArms.Domain.Entities.CustomerOperationRevision", b =>
+                {
+                    b.HasOne("GDRFireArms.Domain.Entities.CustomerOperation", null)
+                        .WithMany()
+                        .HasForeignKey("OperationId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

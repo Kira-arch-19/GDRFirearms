@@ -1,0 +1,108 @@
+name: gdrfirearms-production
+x-app-base: &app-base
+  image: gdrfirearms-web:1.0-candidate
+  build:
+    context: ..
+    dockerfile: production/Dockerfile
+  user: '1654:1654'
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,size=256m
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    ASPNETCORE_ENVIRONMENT: Production
+    ASPNETCORE_HTTP_PORTS: '8080'
+    GDR_CONTAINER: '1'
+    AllowedHosts: ${GDR_DOMAIN:?Impostare dominio}
+    Security__ProxyAddress: 172.30.42.2
+    Security__RequireAdminMfa: 'true'
+    Storage__RootPath: /var/lib/gdr/storage
+    GDR_VAULT_KEY_FILE: /run/gdr-vault/vault-v1.key
+    GDR_CLAMAV_HOST: clamav
+  volumes:
+    - ${GDR_ROOT:?Impostare GDR_ROOT}/storage:/var/lib/gdr/storage
+    - ${GDR_ROOT}/dp:/var/lib/gdr/keys
+    - ${GDR_ROOT}/vault:/run/gdr-vault:ro
+    - ${GDR_ROOT}/config/app:/run/gdr-config:ro
+  networks: [backend]
+  logging:
+    driver: local
+    options: {max-size: '10m', max-file: '3'}
+services:
+  app:
+    <<: *app-base
+    restart: unless-stopped
+    networks: [backend, frontend]
+    depends_on:
+      db: {condition: service_healthy}
+      clamav: {condition: service_started}
+  migrate:
+    <<: *app-base
+    profiles: [maintenance]
+    command: ['--gdr-migrate=true']
+    volumes:
+      - ${GDR_ROOT}/config/migration:/run/gdr-config:ro
+      - ${GDR_ROOT}/storage:/var/lib/gdr/storage
+      - ${GDR_ROOT}/dp:/var/lib/gdr/keys
+      - ${GDR_ROOT}/vault:/run/gdr-vault:ro
+    depends_on:
+      db: {condition: service_healthy}
+  bootstrap:
+    <<: *app-base
+    profiles: [maintenance]
+    command: ['--gdr-bootstrap=true']
+    volumes:
+      - ${GDR_ROOT}/config/bootstrap:/run/gdr-config:ro
+      - ${GDR_ROOT}/storage:/var/lib/gdr/storage
+      - ${GDR_ROOT}/dp:/var/lib/gdr/keys
+      - ${GDR_ROOT}/vault:/run/gdr-vault:ro
+    depends_on:
+      db: {condition: service_healthy}
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: gdrfirearms
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/gdr-db-secrets/postgres-password
+    volumes:
+      - ${GDR_ROOT}/db:/var/lib/postgresql/data
+      - ${GDR_ROOT}/config/db:/run/gdr-db-secrets:ro
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-init-db.sh:ro
+    networks: [backend]
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d gdrfirearms']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    logging: {driver: local, options: {max-size: '10m', max-file: '3'}}
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped
+    volumes:
+      - ${GDR_ROOT}/clamav:/var/lib/clamav
+    networks: [backend, updates]
+    logging: {driver: local, options: {max-size: '10m', max-file: '3'}}
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      GDR_DOMAIN: ${GDR_DOMAIN:?Impostare dominio}
+    ports: ['80:80', '443:443', '443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${GDR_ROOT}/caddy-data:/data
+      - ${GDR_ROOT}/caddy-config:/config
+    networks:
+      frontend:
+        ipv4_address: 172.30.42.2
+    depends_on: [app]
+    logging: {driver: local, options: {max-size: '10m', max-file: '3'}}
+networks:
+  frontend:
+    ipam:
+      config: [{subnet: 172.30.42.0/24}]
+  backend:
+    internal: true
+  updates: {}

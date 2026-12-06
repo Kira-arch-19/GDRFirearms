@@ -26,6 +26,12 @@ public class Customer : BaseEntity
         IsActive = false;
         MarkAsUpdated();
     }
+    public void RestoreAdministrativeState(bool active)
+    {
+        IsDeleted = false;
+        IsActive = active;
+        MarkAsUpdated();
+    }
 
     public string FirstName { get; private set; } = string.Empty;
     public string LastName { get; private set; } = string.Empty;
@@ -98,4 +104,3 @@ public class Customer : BaseEntity
             throw new DomainException("Il cognome è obbligatorio.");
     }
 }
-

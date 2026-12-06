@@ -1,11 +1,15 @@
-﻿<!DOCTYPE html>
+@* GDR SIDEBAR ACTIVE *@
+@{
+    var gdrCurrentController = ViewContext.RouteData.Values["controller"]?.ToString();
+}
+<!DOCTYPE html>
 <html lang="it">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport"
           content="width=device-width, initial-scale=1.0" />
 
-    <title>@ViewData["Title"] - GDR Fire Arms</title>
+    <title>@ViewData["Title"] - GDRFirearms</title>
 
     <link rel="stylesheet"
           href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
@@ -20,9 +24,9 @@
     <aside class="admin-sidebar" id="adminSidebar">
 
         <div class="sidebar-brand">
-            GDR FIRE ARMS
-            <small>Management System</small>
-        </div>
+    <img class="gdr-brand-logo" src="~/images/gdr-letterhead-logo.jpg" asp-append-version="true" alt="" />
+    <div><span class="gdr-brand-name">GDRFirearms</span><small>Gestionale</small></div>
+</div>
 
         <div class="sidebar-label">GESTIONALE</div>
 
@@ -30,17 +34,21 @@
 
             <a asp-area="Admin"
                asp-controller="Dashboard"
-               asp-action="Index">
+               asp-action="Index" class="@(gdrCurrentController == "Dashboard" ? "active" : null)">
                 Dashboard
             </a>
 
             <a asp-area="Admin"
                asp-controller="Customer"
-               asp-action="Index">
+               asp-action="Index" class="@(gdrCurrentController is "Customer" or "CustomerProfile" or "CustomerDocuments" or "CustomerDocumentAttachments" ? "active" : null)">
                 Anagrafiche
             </a>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-area="Admin" asp-controller="GeneralHistory" asp-action="Index" class="@(gdrCurrentController == "GeneralHistory" ? "active" : null)">Storico Operazioni</a>
+            }
 
-            
+
 
         </nav>
 
@@ -52,29 +60,27 @@
 
             <nav class="sidebar-navigation">
 
-<a asp-area="Admin"
-   asp-controller="CompanyAttachments"
-   asp-action="Index">
-    Archivio aziendale
-</a>
+
 
 
                 <a asp-area="Admin"
                    asp-controller="Users"
-                   asp-action="Index">
+                   asp-action="Index" class="@(gdrCurrentController == "Users" ? "active" : null)">
                     Gestione utenti
                 </a>
 
                 <a asp-area="Admin"
                    asp-controller="AuditLogs"
-                   asp-action="Index">
-                    Registro attività
+                   asp-action="Index" class="@(gdrCurrentController == "AuditLogs" ? "active" : null)">
+                    Registro attivitÃ 
                 </a>
 
             </nav>
         }
 
         <div class="sidebar-bottom">
+        <a asp-area="" asp-controller="AccountSecurity" asp-action="Index" class="btn btn-outline-light w-100 mb-2">Sicurezza account</a>
+
 <form asp-area="Admin"
       asp-controller="Session"
       asp-action="Logout"
@@ -86,7 +92,7 @@
     </button>
 
 </form>
-            <small>GDR Fire Arms</small>
+            <small>GDRFirearms</small>
             <small>Gestionale v1.0</small>
         </div>
 
@@ -119,7 +125,7 @@
         </main>
 
         <footer class="admin-footer">
-            &copy; @DateTime.Now.Year GDR Fire Arms
+            &copy; @DateTime.Now.Year GDRFirearms
         </footer>
 
     </div>
@@ -136,6 +142,3 @@
 
 </body>
 </html>
-
-
-

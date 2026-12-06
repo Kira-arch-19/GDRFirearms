@@ -1,0 +1,17 @@
+﻿@{ Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml"; ViewData["Title"] = "Nuovo dispositivo"; }
+<h1 class="h4 mb-3">Collega il nuovo telefono</h1>
+<p>Nell'app Authenticator aggiungi manualmente un account basato sul tempo. Usa questa nuova chiave, senza condividerla.</p>
+<p>GDRFirearms — @ViewBag.Email</p>
+<div class="secret mb-3">@ViewBag.Key</div>
+@if (ViewBag.Error is string error) { <div class="alert alert-danger">@error</div> }
+<form action="@Url.Action("Complete", "MfaDevice", new { area = "" })" method="post">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="ticket" value="@ViewBag.Ticket" />
+    <label for="password" class="form-label">Password attuale</label>
+    <input id="password" name="password" type="password" maxlength="1024" class="form-control mb-3" autocomplete="current-password" required />
+    <label for="code" class="form-label">Codice di sei cifre del nuovo telefono</label>
+    <input id="code" name="code" maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="form-control mb-3" required />
+    <button class="btn btn-dark w-100" type="submit">Conferma e sostituisci dispositivo</button>
+</form>
+<p class="text-muted mt-3">La configurazione scade dopo dieci minuti. Dopo la conferma il vecchio dispositivo e i vecchi codici non funzioneranno piu.</p>
+<a class="link-dark" href="@Url.Action("Index", "AccountSecurity", new { area = "" })">Annulla</a>

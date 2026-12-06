@@ -485,3 +485,28 @@ $RECYCLE.BIN/
 .env.local
 
 PrivateStorage/
+
+# GDRFirearms release: private data and secrets
+**/.env
+**/.env.*
+!production/.env.example
+**/PrivateStorage/
+**/Backups/
+**/Keys/
+**/secrets/
+**/secrets.json
+**/*.key
+**/*.pem
+**/*.p12
+**/*.pfx
+**/*.dump
+**/*.age
+**/*.trx
+**/*.pdf
+**/*.pages
+**/*.numbers
+**/*.zip
+**/*.bak
+**/config/bootstrap/
+**/appsettings.Production.json
+**/TestResults/

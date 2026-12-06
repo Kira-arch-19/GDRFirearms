@@ -1,156 +1,21 @@
 ﻿@model GDRFireArms.Web.Models.CustomerDocumentViewModel
-
-@{
-    ViewData["Title"] = "Modifica documento";
+@using GDRFireArms.Domain.Enums
+@{ ViewData["Title"]="Modifica documento"; }
+<div class="container-fluid py-3"><h1 class="h3 mb-3">Modifica documento</h1><div class="card shadow-sm"><div class="card-body p-4">
+<form asp-action="Edit" method="post" >
+<input asp-for="CustomerId" type="hidden" /><input asp-for="Id" type="hidden" />
+<div asp-validation-summary="All" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-6"><label class="form-label">Tipologia documento</label><select asp-for="Type" class="form-select" required>@foreach(var type in DocumentTypeCatalog.ForEdit(Model.Type))
+{
+<option value="@type">@DocumentTypeCatalog.GetName(type)</option>
 }
-
-<div class="container py-4">
-
-    <h1>Modifica documento</h1>
-
-    <div class="card shadow-sm mt-4">
-        <div class="card-body p-4">
-
-            <form asp-action="Edit" method="post">
-
-                <input asp-for="Id" type="hidden" />
-     <input asp-for="CustomerId" type="hidden" />
-
-                <div asp-validation-summary="All"
-                     class="text-danger"></div>
-
-                <div class="row g-3">
-
-                    <div class="col-md-6">
-
-                        <label asp-for="Type"
-                               class="form-label">
-                            Tipo documento
-                        </label>
-
-                        <select asp-for="Type"
-                                class="form-select">
-
-                            <option value="1">Carta di identita</option>
-                            <option value="2">Passaporto</option>
-                            <option value="3">Patente</option>
-
-                        </select>
-
-                    </div>
-
-                    <div class="col-md-6">
-
-                        <label asp-for="DocumentNumber"
-                               class="form-label">
-                            Numero documento
-                        </label>
-
-                        <input asp-for="DocumentNumber"
-                               class="form-control" />
-
-                    </div>
-
-                    <div class="col-md-12">
-
-                        <label asp-for="IssuedBy"
-                               class="form-label">
-                            Ente di rilascio
-                        </label>
-
-                        <input asp-for="IssuedBy"
-                               class="form-control" />
-
-                    </div>
-
-                    <div class="col-md-6">
-
-                        <label asp-for="IssueDate"
-                               class="form-label">
-                            Data rilascio
-                        </label>
-
-                        <input asp-for="IssueDate"
-                               type="date"
-                               class="form-control" />
-
-                    </div>
-
-                    <div class="col-md-6">
-
-                        <label asp-for="ExpirationDate"
-                               class="form-label">
-                            Data scadenza
-                        </label>
-
-                        <input asp-for="ExpirationDate"
-                               type="date"
-                               class="form-control" />
-
-                    </div>
-
-                </div>
-
-                <div class="mt-4">
-
-                    <button type="submit"
-                            class="btn btn-primary">
-                        Salva modifiche
-                    </button>
-
-                    <a asp-action="Index"
-                       asp-route-customerId="@Model.CustomerId"
-                       class="btn btn-outline-secondary">
-                        Annulla
-                    </a>
-
-                </div>
-
-            </form>
-
-        </div>
-    </div>
-
+</select></div>
+    <div class="col-md-6"><label asp-for="DocumentNumber" class="form-label">Numero documento</label><input asp-for="DocumentNumber" class="form-control" maxlength="100" required /></div>
+    <div class="col-12"><label asp-for="IssuedBy" class="form-label">Ente di rilascio</label><input asp-for="IssuedBy" class="form-control" maxlength="200" required /></div>
+    <div class="col-md-6"><label asp-for="IssueDate" class="form-label">Data di rilascio</label><input asp-for="IssueDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" required /></div>
+    <div class="col-md-6"><label asp-for="ExpirationDate" class="form-label">Scadenza (facoltativa)</label><input asp-for="ExpirationDate" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" /></div>
 </div>
-
-
-<div class="card shadow-sm mt-4">
-    <div class="card-body p-4">
-
-        <h4>Fotocopie del documento</h4>
-
-        <p class="text-muted">
-            Allegati identificativi ordinari.
-        </p>
-
-        <div class="alert alert-secondary">
-            I documenti personali devono essere conservati
-            in uno storage privato con accesso autorizzato.
-        </div>
-
-    </div>
-</div>
-
-
-<div class="card shadow-sm mt-4">
-    <div class="card-body p-4">
-
-        <h4>Gestione fotocopie</h4>
-
-        <p class="text-muted">
-            Carica, visualizza e scarica le copie del documento.
-        </p>
-
-        <a asp-area="Admin"
-           asp-controller="CustomerDocumentAttachments"
-           asp-action="Index"
-           asp-route-documentId="@Model.Id"
-           class="btn btn-primary">
-
-            Gestisci fotocopie e allegati
-
-        </a>
-
-    </div>
-</div>
-
+<div class="mt-3"><a asp-controller="CustomerDocumentAttachments" asp-action="Index" asp-route-documentId="@Model.Id" class="btn btn-outline-primary">Gestisci fotocopie</a></div>
+<div class="d-flex justify-content-end gap-2 mt-4"><a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@Model.CustomerId" class="btn btn-outline-secondary">Annulla</a><button type="submit" class="btn btn-primary">Salva documento</button></div>
+</form></div></div></div>

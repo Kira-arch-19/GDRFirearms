@@ -1,88 +1,67 @@
-﻿@model IEnumerable<GDRFireArms.Domain.Entities.AuditLog>
+@model GDRFireArms.Web.Models.AdministrativeAuditListViewModel
 @inject GDRFireArms.Application.Interfaces.IDateTimeService Clock
-
 @{
     ViewData["Title"] = "Registro attività";
-    int currentPage = ViewBag.Page;
-    int totalPages = ViewBag.TotalPages;
+    Dictionary<string,string> RouteFor(int page) => new() {
+        ["search"]=Model.Search,["category"]=Model.Category,["operation"]=Model.Action,["source"]=Model.Source,
+        ["from"]=Model.From?.ToString("yyyy-MM-dd")??"",["to"]=Model.To?.ToString("yyyy-MM-dd")??"",
+        ["target"]=Model.Target?.ToString()??"",["pageSize"]=Model.PageSize.ToString(),["page"]=page.ToString()
+    };
 }
-
-<div class="container-fluid py-4">
-
-    <h1>Registro attività</h1>
-
-    <p class="text-muted">
-        Storico delle richieste amministrative sugli account.
-    </p>
-
-    <div class="card shadow-sm mt-4">
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light">
-                    <tr>
-                        <th>Data e ora</th>
-                        <th>Utente</th>
-                        <th>Modulo</th>
-                        <th>Operazione</th>
-                        <th>Stato HTTP</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var log in Model)
-                    {
-                        <tr>
-                            <td>
-                                @Clock.ToItalianTime(log.CreatedAt).ToString("dd/MM/yyyy HH:mm:ss")
-                            </td>
-
-                            <td>@log.UserName</td>
-
-                            <td>@log.Controller</td>
-
-                            <td>@log.Action</td>
-
-                            <td>@log.StatusCode</td>
-                        </tr>
-                    }
-                </tbody>
-
-            </table>
-
-            @if (!Model.Any())
-            {
-                <p class="text-center text-muted p-4">
-                    Nessuna attività registrata.
-                </p>
-            }
-
+<div class="container-fluid py-3">
+    <h1 class="h3">Registro attività</h1>
+    <p class="text-muted">Audit amministrativo centralizzato. Le richieste HTTP non equivalgono a modifiche salvate.</p>
+    @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
+    @if (TempData["Error"] is string error) { <div class="alert alert-warning">@error</div> }
+    <div class="card shadow-sm mb-3"><div class="card-body p-3">
+        <form method="get" asp-action="Index" class="gdr-search-form" role="search">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    @if(Model.Target.HasValue) { <input type="hidden" name="target" value="@Model.Target" /><p class="small text-muted mb-1">Filtro elemento: @Model.Target</p> }
+    <div class="gdr-search-bar">
+        <input id="search" name="search" aria-label="Cerca nel registro" value="@Model.Search" maxlength="120" class="form-control gdr-search-input" placeholder="Utente, modulo, azione o ID..." />
+        <button type="submit" class="btn btn-primary">Cerca</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Azzera</a>
+    </div>
+    <details class="gdr-filter-panel" open="@(!string.IsNullOrEmpty(Model.Category) || !string.IsNullOrEmpty(Model.Action) || !string.IsNullOrEmpty(Model.Source) || Model.From.HasValue || Model.To.HasValue || Model.PageSize != 25)">
+        <summary>Filtri</summary>
+        <div class="gdr-filter-grid">
+            <div><label class="form-label" for="category">Categoria</label><select id="category" name="category" class="form-select"><option value="">Tutte</option>@foreach(var item in Model.Categories){<option value="@item" selected="@(item==Model.Category)">@item</option>}</select></div>
+            <div><label class="form-label" for="operation">Operazione</label><select id="operation" name="operation" class="form-select"><option value="">Tutte</option>@foreach(var item in Model.Actions){<option value="@item" selected="@(item==Model.Action)">@item</option>}</select></div>
+            <div><label class="form-label" for="source">Origine</label><select id="source" name="source" class="form-select"><option value="">Tutte</option>@foreach(var item in new[]{"Salvataggio DB","Richiesta HTTP","Audit precedente"}){<option value="@item" selected="@(item==Model.Source)">@item</option>}</select></div>
+            <div><label class="form-label" for="from">Dal</label><input id="from" name="from" type="date" value="@(Model.From?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div><label class="form-label" for="to">Al</label><input id="to" name="to" type="date" value="@(Model.To?.ToString("yyyy-MM-dd"))" class="form-control" /></div>
+            <div><label class="form-label" for="pageSize">Per pagina</label><select id="pageSize" name="pageSize" class="form-select">@foreach(var n in new[]{10,25,50,100}){<option value="@n" selected="@(n==Model.PageSize)">@n</option>}</select></div>
         </div>
-    </div>
-
-    <div class="d-flex justify-content-between mt-4">
-
-        @if (currentPage > 1)
+    </details>
+</form>
+    </div></div>
+    <p class="text-muted">@Model.Total eventi — pagina @Model.Page di @Model.TotalPages</p>
+    <div class="card shadow-sm"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+        <thead class="table-light"><tr><th>Data e ora</th><th>Utente</th><th>Categoria</th><th>Azione / elemento</th><th>Origine</th><th>Ripristino</th></tr></thead>
+        <tbody>
+        @foreach(var log in Model.Rows)
         {
-            <a asp-action="Index"
-               asp-route-page="@(currentPage - 1)"
-               class="btn btn-outline-primary">
-                Precedente
-            </a>
+            <tr>
+                <td>@Clock.ToItalianTime(log.CreatedAt).ToString("dd/MM/yyyy HH:mm:ss")</td>
+                <td>@log.ActorName</td><td>@log.Category</td>
+                <td><strong>@log.Action</strong><br/><small>@log.EntityName</small>
+                    @if(log.TargetId.HasValue){<br/><small class="text-muted text-break">@log.TargetId</small>}
+                </td>
+                <td>@log.Source @if(log.StatusCode.HasValue){<small>HTTP @log.StatusCode</small>}</td>
+                <td>
+                    @if(log.CanUndo){<a asp-action="ReviewUndo" asp-route-id="@log.Id" class="btn btn-sm btn-outline-warning">Annulla</a>}
+                    else if(log.WasUndone){<span class="text-success">Annullato</span>}
+                    else {<small class="text-muted">Non disponibile</small>}
+                </td>
+            </tr>
         }
-
-        <span>Pagina @currentPage di @totalPages</span>
-
-        @if (currentPage < totalPages)
-        {
-            <a asp-action="Index"
-               asp-route-page="@(currentPage + 1)"
-               class="btn btn-outline-primary">
-                Successiva
-            </a>
-        }
-
+        </tbody>
+    </table></div>
+    @if(Model.Rows.Count==0){<p class="p-4 text-muted text-center mb-0">Nessun evento corrispondente.</p>}
     </div>
-
+    <nav class="d-flex gap-2 justify-content-center align-items-center mt-3">
+        @if(Model.Page>1){<a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page-1)" class="btn btn-outline-secondary">Precedente</a>}
+        <span>@Model.Page / @Model.TotalPages</span>
+        @if(Model.Page<Model.TotalPages){<a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page+1)" class="btn btn-outline-secondary">Successiva</a>}
+    </nav>
 </div>

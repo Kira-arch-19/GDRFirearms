@@ -26,7 +26,6 @@ public class CustomerController : Controller
         CancellationToken ct,
         string? search = null,
         string? city = null,
-        string status = "all",
         string sort = "az",
         DateOnly? from = null,
         DateOnly? to = null,
@@ -41,9 +40,6 @@ public class CustomerController : Controller
         if (search.Length > 120)
             search = search[..120];
 
-        if (status is not ("all" or "active" or "inactive"))
-            status = "all";
-
         if (sort is not ("az" or "za" or "new" or "old"))
             sort = "az";
 
@@ -53,9 +49,6 @@ public class CustomerController : Controller
         var all = db.Customers.AsNoTracking();
 
         var totalCustomers = await all.CountAsync(ct);
-
-        var activeCustomers = await all
-            .CountAsync(x => x.IsActive, ct);
 
         var cities = await all
             .Where(x => x.ResidenceCity != null &&
@@ -93,12 +86,6 @@ public class CustomerController : Controller
             query = query.Where(
                 x => x.ResidenceCity == city);
         }
-
-        if (status == "active")
-            query = query.Where(x => x.IsActive);
-
-        if (status == "inactive")
-            query = query.Where(x => !x.IsActive);
 
         if (from.HasValue && to.HasValue && from > to)
         {
@@ -170,24 +157,18 @@ public class CustomerController : Controller
             Cities = cities,
             Search = search,
             City = city,
-            Status = status,
             Sort = sort,
             From = from,
             To = to,
             Page = page,
             PageSize = pageSize,
             TotalCustomers = totalCustomers,
-            ActiveCustomers = activeCustomers,
-            InactiveCustomers = totalCustomers - activeCustomers,
             TotalResults = totalResults
         });
     }
 
     [HttpGet]
-    public IActionResult Create()
-    {
-        return View(new CustomerViewModel());
-    }
+    public IActionResult Create() => RedirectToAction("Create", "CustomerEnrollment", new { area = "Admin" });
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -278,7 +259,7 @@ public class CustomerController : Controller
             TempData["Success"] =
                 "Cliente aggiornato correttamente.";
 
-            return RedirectToAction(nameof(Index));
+            return RedirectToAction("Details", "CustomerProfile", new { area = "Admin", id });
         }
         catch (DomainException ex)
         {
@@ -288,4 +269,3 @@ public class CustomerController : Controller
         }
     }
 }
-

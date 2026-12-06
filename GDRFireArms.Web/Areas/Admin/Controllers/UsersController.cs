@@ -20,9 +20,11 @@ public class UsersController : Controller
     }
 
     [HttpGet]
-    public async Task<IActionResult> Index()
+    public async Task<IActionResult> Index(bool archived = false)
     {
+        ViewBag.Archived = archived;
         var users = await _userManager.Users
+            .Where(x => x.IsArchived == archived)
             .OrderBy(x => x.LastName)
             .ToListAsync();
 
@@ -96,7 +98,7 @@ public class UsersController : Controller
         var user = await _userManager.FindByIdAsync(
             id.ToString());
 
-        if (user is null)
+        if (user is null || user.IsArchived)
             return NotFound();
 
         if (_userManager.GetUserId(User) == user.Id.ToString())
@@ -129,7 +131,7 @@ public class UsersController : Controller
     {
         var user = await _userManager.FindByIdAsync(id.ToString());
 
-        if (user is null)
+        if (user is null || user.IsArchived)
             return NotFound();
 
         if (await _userManager.IsInRoleAsync(user, "Admin") &&
@@ -154,7 +156,7 @@ public class UsersController : Controller
         var user = await _userManager.FindByIdAsync(
             model.Id.ToString());
 
-        if (user is null)
+        if (user is null || user.IsArchived)
             return NotFound();
 
         if (await _userManager.IsInRoleAsync(user, "Admin") &&
@@ -184,7 +186,7 @@ public class UsersController : Controller
     {
         var user = await _userManager.FindByIdAsync(id.ToString());
 
-        if (user is null)
+        if (user is null || user.IsArchived)
             return NotFound();
 
         if (await _userManager.IsInRoleAsync(user, "Admin") &&
@@ -208,7 +210,7 @@ public class UsersController : Controller
         var user = await _userManager.FindByIdAsync(
             model.Id.ToString());
 
-        if (user is null)
+        if (user is null || user.IsArchived)
             return NotFound();
 
         if (await _userManager.IsInRoleAsync(user, "Admin") &&
@@ -234,5 +236,3 @@ public class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 }
-
-

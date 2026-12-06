@@ -1,4 +1,4 @@
-﻿using System.Buffers.Binary;
+using System.Buffers.Binary;
 using System.Net.Sockets;
 using System.Text;
 using GDRFireArms.Application.Interfaces;
@@ -36,7 +36,7 @@ public sealed class ClamAvService : IAntivirusService
             using var client = new TcpClient();
 
             await client.ConnectAsync(
-                "127.0.0.1", 3310, token);
+                (Environment.GetEnvironmentVariable("GDR_CLAMAV_HOST") ?? "127.0.0.1"), 3310, token);
 
             using var network = client.GetStream();
 

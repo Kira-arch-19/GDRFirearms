@@ -1,106 +1,11 @@
 ﻿@model IEnumerable<GDRFireArms.Domain.Entities.CustomerDocument>
 @using GDRFireArms.Domain.Enums
-
-@{
-    ViewData["Title"] = "Documenti cliente";
+@{ ViewData["Title"]="Documenti cliente"; }
+<div class="container-fluid py-3"><h1 class="h3">Documenti cliente</h1><p>@ViewBag.CustomerName</p>
+<div class="d-flex gap-2 mb-3"><a asp-controller="CustomerProfile" asp-action="Details" asp-route-id="@ViewBag.CustomerId" class="btn btn-outline-secondary">Torna al cliente</a><a asp-action="Create" asp-route-customerId="@ViewBag.CustomerId" class="btn btn-primary">+ Documento</a></div>
+<div class="card shadow-sm"><div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Tipo</th><th>Numero</th><th>Rilasciato da</th><th>Scadenza</th><th>Azioni</th></tr></thead><tbody>
+@foreach(var doc in Model)
+{
+<tr><td>@DocumentTypeCatalog.GetName(doc.Type)</td><td>@doc.DocumentNumber</td><td>@doc.IssuedBy</td><td>@(doc.ExpirationDate?.ToString("dd/MM/yyyy")??"-")</td><td><div class="d-flex gap-2"><a asp-action="Edit" asp-route-id="@doc.Id" class="btn btn-sm btn-outline-primary">Modifica</a><a asp-controller="CustomerDocumentAttachments" asp-action="Index" asp-route-documentId="@doc.Id" class="btn btn-sm btn-outline-secondary">Fotocopie</a></div></td></tr>
 }
-
-<div class="container-fluid py-4">
-
-    <h1>Documenti cliente</h1>
-    <p class="text-muted">@ViewBag.CustomerName</p>
-
-    @if (TempData["Success"] is string message)
-    {
-        <div class="alert alert-success">@message</div>
-    }
-
-    <div class="mb-4">
-
-        <a asp-action="Create"
-           asp-route-customerId="@ViewBag.CustomerId"
-           class="btn btn-primary">
-            + Aggiungi documento
-        </a>
-
-        <a asp-controller="Customer"
-           asp-action="Index"
-           class="btn btn-outline-secondary">
-            Torna alle anagrafiche
-        </a>
-
-    </div>
-
-    <div class="card shadow-sm">
-        <div class="table-responsive">
-
-            <table class="table table-hover align-middle mb-0">
-
-                <thead class="table-light">
-                    <tr>
-                        <th>Tipo</th>
-                        <th>Numero</th>
-                        <th>Ente di rilascio</th>
-                        <th>Data rilascio</th>
-                        <th>Scadenza</th>
-                        <th>Azioni</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @foreach (var doc in Model)
-                    {
-                        <tr>
-                            <td>
-                                @(doc.Type switch
-                                {
-                                    DocumentType.IdentityCard => "Carta di identità",
-                                    DocumentType.Passport => "Passaporto",
-                                    DocumentType.DrivingLicense => "Patente",
-                                    _ => "Non definito"
-                                })
-                            </td>
-
-                            <td>@doc.DocumentNumber</td>
-                            <td>@doc.IssuedBy</td>
-                            <td>@doc.IssueDate.ToString("dd/MM/yyyy")</td>
-
-                            <td>
-                                @(doc.ExpirationDate?.ToString("dd/MM/yyyy") ?? "-")
-                            </td>
-
-                            <td>
-                                <div class="d-flex flex-wrap gap-2">
-
-                                    <a asp-action="Edit"
-                                       asp-route-id="@doc.Id"
-                                       class="btn btn-sm btn-outline-primary">
-                                        Modifica
-                                    </a>
-
-                                    <a asp-area="Admin"
-                                       asp-controller="CustomerDocumentAttachments"
-                                       asp-action="Index"
-                                       asp-route-documentId="@doc.Id"
-                                       class="btn btn-sm btn-primary">
-                                        Fotocopie
-                                    </a>
-
-                                </div>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-
-            </table>
-
-            @if (!Model.Any())
-            {
-                <p class="text-muted text-center p-4">
-                    Nessun documento presente.
-                </p>
-            }
-
-        </div>
-    </div>
-</div>
+</tbody></table></div></div></div>

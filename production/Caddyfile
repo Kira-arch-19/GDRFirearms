@@ -1,0 +1,5 @@
+{$GDR_DOMAIN} {
+    encode zstd gzip
+    reverse_proxy app:8080
+    # Non abilitare access log con URL contenenti identificativi o query riservate.
+}

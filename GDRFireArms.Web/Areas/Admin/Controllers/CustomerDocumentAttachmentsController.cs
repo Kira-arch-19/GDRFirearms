@@ -30,10 +30,7 @@ public class CustomerDocumentAttachmentsController : Controller
 
     private IQueryable<CustomerDocument> Documents()
     {
-        return _db.CustomerDocuments.Where(x =>
-            x.Type == DocumentType.IdentityCard ||
-            x.Type == DocumentType.Passport ||
-            x.Type == DocumentType.DrivingLicense);
+        return _db.CustomerDocuments.Where(x => _db.Customers.Any(c => c.Id == x.CustomerId));
     }
 
     private IQueryable<CustomerDocumentAttachment> Attachments(
@@ -218,46 +215,12 @@ public class CustomerDocumentAttachmentsController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Delete(
-        Guid documentId, Guid id)
+    public async Task<IActionResult> Delete(Guid documentId, Guid id)
     {
-        var attachment = await Attachments(documentId)
-            .FirstOrDefaultAsync(x => x.Id == id);
-
-        if (attachment is null)
-            return NotFound();
-
-        var storedFileName = attachment.StoredFileName;
-
-        _db.CustomerDocumentAttachments.Remove(attachment);
-
+        var attachment = await Attachments(documentId).FirstOrDefaultAsync(x => x.Id == id);
+        if (attachment is null) return NotFound();
+        attachment.SetDeleted(true);
         await _db.SaveChangesAsync();
-
-        try
-        {
-            _storage.Delete(storedFileName);
-
-            TempData["Success"] = "Allegato eliminato.";
-        }
-        catch (IOException)
-        {
-            _logger.LogError(
-                "File residuo dopo eliminazione: {AttachmentId}",
-                id);
-
-            TempData["Error"] =
-                "Record eliminato. Pulizia storage necessaria.";
-        }
-        catch (UnauthorizedAccessException)
-        {
-            _logger.LogError(
-                "Accesso storage negato: {AttachmentId}", id);
-
-            TempData["Error"] =
-                "Record eliminato. Pulizia storage necessaria.";
-        }
-
-        return RedirectToAction(nameof(Index),
-            new { documentId });
-    }
-}
+        TempData["Success"] = "Allegato archiviato. Ripristino disponibile nel Registro attività.";
+        return RedirectToAction(nameof(Index), new { documentId });
+    }}

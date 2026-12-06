@@ -1,4 +1,4 @@
-using Microsoft.AspNetCore.Identity;
+﻿using Microsoft.AspNetCore.Identity;
 
 namespace GDRFireArms.Infrastructure.Identity;
 
@@ -11,6 +11,8 @@ public class ApplicationUser : IdentityUser<Guid>
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
     public bool IsActive { get; set; } = true;
+
+    public bool IsArchived { get; set; }
 
     public string FullName => $"{FirstName} {LastName}";
 }

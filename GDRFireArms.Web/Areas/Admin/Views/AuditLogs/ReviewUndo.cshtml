@@ -1,0 +1,19 @@
+﻿@model GDRFireArms.Web.Models.AuditUndoViewModel
+@inject GDRFireArms.Application.Interfaces.IDateTimeService Clock
+@{ ViewData["Title"]="Conferma ripristino"; }
+<div class="container-fluid py-3">
+    <a asp-action="Index" class="btn btn-outline-secondary mb-3">Torna al registro</a>
+    <div class="card shadow-sm"><div class="card-body p-4">
+        <h1 class="h4">Annulla operazione — @Model.Category</h1>
+        <p>@Model.Action — @Model.ActorName — @Clock.ToItalianTime(Model.CreatedAt).ToString("dd/MM/yyyy HH:mm:ss")</p>
+        <p class="small text-muted text-break">Elemento: @Model.TargetId</p>
+        <div class="alert alert-warning">Il ripristino creerà un nuovo evento di audit. La cronologia originale non verrà cancellata. Se nel frattempo i dati sono cambiati, il server impedirà il ripristino.</div>
+        <div class="table-responsive"><table class="table align-middle"><thead><tr><th>Campo</th><th>Prima dell'operazione (da ripristinare)</th><th>Dopo l'operazione</th></tr></thead><tbody>
+            @foreach(var field in Model.Fields){<tr><td>@field.Label</td><td class="text-break">@field.Before</td><td class="text-break">@field.After</td></tr>}
+        </tbody></table></div>
+        <form asp-action="Undo" method="post" onsubmit="return confirm('Confermare il ripristino?');">
+            <input type="hidden" name="id" value="@Model.Id" />
+            <div class="d-flex gap-2 justify-content-end"><a asp-action="Index" class="btn btn-outline-secondary">Annulla</a><button type="submit" class="btn btn-warning">Conferma ripristino</button></div>
+        </form>
+    </div></div>
+</div>

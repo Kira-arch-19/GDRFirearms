@@ -1,4 +1,4 @@
-﻿using GDRFireArms.Application.DTOs;
+using GDRFireArms.Application.DTOs;
 using GDRFireArms.Application.Interfaces;
 using Microsoft.Extensions.Options;
 
@@ -96,7 +96,7 @@ public sealed class FileStorageService : IFileStorageService
                 FileAccess.Write,
                 FileShare.None);
 
-            await buffer.CopyToAsync(destination, ct);
+            await destination.WriteAsync(GDRFireArms.Infrastructure.Security.GdrVault.Seal(buffer.ToArray(), "file:" + storedFileName), ct);
 
             await destination.FlushAsync(ct);
         }
@@ -119,11 +119,7 @@ public sealed class FileStorageService : IFileStorageService
 
     public Stream OpenRead(string storedFileName)
     {
-        return new FileStream(
-            GetSafePath(storedFileName),
-            FileMode.Open,
-            FileAccess.Read,
-            FileShare.Read);
+        return new MemoryStream(GDRFireArms.Infrastructure.Security.GdrVault.Open(File.ReadAllBytes(GetSafePath(storedFileName)), "file:" + storedFileName), writable: false);
     }
 
     public bool Exists(string storedFileName)

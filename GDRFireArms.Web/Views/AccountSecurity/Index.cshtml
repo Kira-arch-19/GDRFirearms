@@ -1,0 +1,29 @@
+﻿@{
+    Layout = "~/Views/Shared/_GdrSecurityLayout.cshtml";
+    ViewData["Title"] = "Sicurezza account";
+    bool enabled = ViewBag.Enabled is bool b && b;
+}
+<h1 class="h4 mb-3">Sicurezza account</h1>
+@if (ViewBag.Error is string error) { <div class="alert alert-danger">@error</div> }
+@if (enabled)
+{
+    <div class="alert alert-light border">Autenticazione a due fattori attiva.</div>
+    <p>Codici di recupero ancora disponibili: <strong>@ViewBag.CodesLeft</strong>.</p>
+    <a class="btn btn-dark mb-3" href="@Url.Action("Index", "MfaDevice", new { area = "" })">Cambia dispositivo Authenticator</a>
+    <p class="text-muted">Conserva i codici offline in un luogo sicuro. Per sostituire il telefono usa Cambia dispositivo Authenticator.</p>
+    <a class="btn btn-outline-dark" href="@Url.Action("Index", "Dashboard", new { area = "Admin" })">Torna al gestionale</a>
+}
+else
+{
+    <p>Configura il secondo fattore tramite Google Authenticator o Microsoft Authenticator.</p>
+    <p class="text-muted">Conferma la password per generare la chiave di configurazione.</p>
+    <form action="@Url.Action("Start", "AccountSecurity", new { area = "" })" method="post">
+        @Html.AntiForgeryToken()
+        <label for="password" class="form-label">Password attuale</label>
+        <input id="password" name="password" type="password" maxlength="1024" class="form-control mb-3" autocomplete="current-password" required />
+        <button type="submit" class="btn btn-dark w-100">Configura autenticazione</button>
+    </form>
+}
+<form action="@Url.Action("Logout", "Account", new { area = "" })" method="post" class="mt-3">
+    @Html.AntiForgeryToken()<button type="submit" class="btn btn-outline-dark">Esci</button>
+</form>

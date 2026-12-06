@@ -95,30 +95,31 @@ public class ApplicationDbContext
         }
     }
 
-    public override int SaveChanges(
-        bool acceptAllChangesOnSuccess)
-    {
-        TrackCustomerActivities();
+    public DbSet<AdministrativeAuditEvent> AdministrativeAuditEvents => Set<AdministrativeAuditEvent>();
+    public Guid? AuditActorId { get; set; }
+    public string AuditActorName { get; set; } = "Sistema";
+    public Microsoft.AspNetCore.DataProtection.IDataProtector? AuditProtector { get; set; }
+    public Guid? AuditRevertsId { get; set; }
+    public Guid? AuditRevertsTargetId { get; set; }
+    public string? AuditRevertsEntity { get; set; }
 
-        return base.SaveChanges(acceptAllChangesOnSuccess);
+    public override int SaveChanges(bool acceptAllChangesOnSuccess)
+    {
+        var staged = AdministrativeAuditRecorder.Stage(this);
+        try { return base.SaveChanges(acceptAllChangesOnSuccess); }
+        catch { foreach (var row in staged) Entry(row).State = EntityState.Detached; throw; }
     }
 
-    public override Task<int> SaveChangesAsync(
-        bool acceptAllChangesOnSuccess,
-        CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
-        TrackCustomerActivities();
-
-        return base.SaveChangesAsync(
-            acceptAllChangesOnSuccess,
-            cancellationToken);
+        var staged = AdministrativeAuditRecorder.Stage(this);
+        try { return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken); }
+        catch { foreach (var row in staged) Entry(row).State = EntityState.Detached; throw; }
     }
 
     public DbSet<CustomerOperation> CustomerOperations
         => Set<CustomerOperation>();
+
+    public DbSet<CustomerOperationDocument> CustomerOperationDocuments
+        => Set<CustomerOperationDocument>();
 }
-
-
-
-
-
