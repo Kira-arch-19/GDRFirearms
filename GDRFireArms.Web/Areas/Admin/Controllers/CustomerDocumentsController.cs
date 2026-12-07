@@ -1,4 +1,4 @@
-﻿using GDRFireArms.Application.Interfaces;
+using GDRFireArms.Application.Interfaces;
 using GDRFireArms.Domain.Entities;
 using GDRFireArms.Domain.Enums;
 using GDRFireArms.Infrastructure.Persistence;
@@ -36,9 +36,9 @@ public class CustomerDocumentsController(ApplicationDbContext db,IFileStorageSer
         ValidateDates(model);
         files??=[];
         if(files.Count>5||files.Any(f=>f.Length<=0||f.Length>10L*1024*1024))ModelState.AddModelError("", "Massimo cinque allegati da 10 MB ciascuno.");
-        if(ModelState.IsValid&&await Documents().AnyAsync(x=>x.CustomerId==model.CustomerId&&x.Type==model.Type&&x.DocumentNumber.ToUpper()==model.DocumentNumber.Trim().ToUpper(),ct))ModelState.AddModelError("", "Documento già presente.");
+        if(ModelState.IsValid&&!string.IsNullOrWhiteSpace(model.DocumentNumber)&&await Documents().AnyAsync(x=>x.CustomerId==model.CustomerId&&x.Type==model.Type&&x.DocumentNumber.ToUpper()==(model.DocumentNumber ?? "").Trim().ToUpper(),ct))ModelState.AddModelError("", "Documento già presente.");
         if(!ModelState.IsValid)return Failed(model,returnJson);
-        var doc=new CustomerDocument{CustomerId=model.CustomerId,Type=model.Type,DocumentNumber=model.DocumentNumber.Trim(),IssuedBy=model.IssuedBy.Trim(),IssueDate=model.IssueDate,ExpirationDate=model.ExpirationDate};
+        var doc=new CustomerDocument{CustomerId=model.CustomerId,Type=model.Type,DocumentNumber=(model.DocumentNumber ?? "").Trim(),IssuedBy=model.IssuedBy.Trim(),IssueDate=model.IssueDate,ExpirationDate=model.ExpirationDate};
         var attachments=new List<CustomerDocumentAttachment>(); var staged=new List<string>();
         try{
             foreach(var file in files){using var stream=file.OpenReadStream();var s=await storage.SaveAsync(stream,file.FileName,ct);staged.Add(s.StoredFileName);attachments.Add(new CustomerDocumentAttachment{CustomerDocumentId=doc.Id,OriginalFileName=s.OriginalFileName,StoredFileName=s.StoredFileName,ContentType=s.ContentType,Size=s.Size});}
@@ -61,12 +61,23 @@ public class CustomerDocumentsController(ApplicationDbContext db,IFileStorageSer
         var doc=await Documents().FirstOrDefaultAsync(x=>x.Id==model.Id,ct);if(doc is null)return NotFound();if(doc.CustomerId!=model.CustomerId)return BadRequest();
         if(!DocumentTypeCatalog.IsRegistrable(model.Type)&&model.Type!=doc.Type)ModelState.AddModelError(nameof(model.Type),"Tipologia non valida.");
         ValidateDates(model);if(!ModelState.IsValid)return View(model);
-        doc.Type=model.Type;doc.DocumentNumber=model.DocumentNumber.Trim();doc.IssuedBy=model.IssuedBy.Trim();doc.IssueDate=model.IssueDate;doc.ExpirationDate=model.ExpirationDate;
+        doc.Type=model.Type;doc.DocumentNumber=(model.DocumentNumber ?? "").Trim();doc.IssuedBy=model.IssuedBy.Trim();doc.IssueDate=model.IssueDate;doc.ExpirationDate=model.ExpirationDate;
         await db.SaveChangesAsync(ct);TempData["Success"]="Documento aggiornato.";
         return RedirectToAction("Details","CustomerProfile",new{id=doc.CustomerId});
     }
     private void ValidateDates(CustomerDocumentViewModel model)
     {
+
+        // GDR: declaration form validation
+        model.DocumentNumber = (model.DocumentNumber ?? "").Trim();
+        if (model.Type == DocumentType.Declaration)
+        {
+            model.ExpirationDate = null;
+            ModelState.Remove(nameof(model.ExpirationDate));
+        }
+        else if (string.IsNullOrWhiteSpace(model.DocumentNumber))
+            ModelState.AddModelError(nameof(model.DocumentNumber), "Numero documento obbligatorio.");
+
         var today=DateOnly.FromDateTime(TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow,TimeZoneInfo.FindSystemTimeZoneById("Europe/Rome")));
         if(model.IssueDate==default||model.IssueDate>today)ModelState.AddModelError(nameof(model.IssueDate),"Data di rilascio non valida.");
         if(model.ExpirationDate.HasValue&&model.ExpirationDate.Value<model.IssueDate)ModelState.AddModelError(nameof(model.ExpirationDate),"Scadenza precedente al rilascio.");

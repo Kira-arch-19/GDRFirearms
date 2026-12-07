@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <ItemGroup>
     <ProjectReference Include="..\GDRFireArms.Application\GDRFireArms.Application.csproj" />
@@ -20,4 +20,7 @@
     <UserSecretsId>e54b2df1-0726-462e-9721-09ee08b82eeb</UserSecretsId>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="../docs/GDPR.md" LogicalName="GDRFirearms.PrivacyHandbook" />
+  </ItemGroup>
 </Project>

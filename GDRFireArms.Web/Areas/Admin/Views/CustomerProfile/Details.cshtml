@@ -1,4 +1,4 @@
-@model GDRFireArms.Web.Models.CustomerDetailsViewModel
+﻿@model GDRFireArms.Web.Models.CustomerDetailsViewModel
 @using GDRFireArms.Domain.Enums
 @inject GDRFireArms.Application.Interfaces.IDateTimeService Clock
 @{ ViewData["Title"]="Dettagli cliente"; var customer=Model.Customer; var statuses = ViewBag.OperationStatuses as IReadOnlyDictionary<Guid, string> ?? new Dictionary<Guid, string>(); }
@@ -63,6 +63,7 @@ var doc=item.Document;
 }
     </div></section>
     <section class="card shadow-sm mb-4"><div class="card-body p-4"><h4>Stato anagrafica</h4><div class="d-flex gap-2 justify-content-end"><form asp-action="ToggleStatus" method="post"><input type="hidden" name="id" value="@customer.Id" /><button class="btn btn-outline-warning" type="submit">@(customer.IsActive?"Disattiva":"Riattiva")</button></form><form asp-action="Delete" method="post" onsubmit="return confirm('Archiviare il cliente? I dati restano conservati.');"><input type="hidden" name="id" value="@customer.Id" /><button type="submit" class="btn btn-outline-danger">Elimina</button></form></div></div></section>
-    <div class="mt-3 mb-3"><a asp-controller="AuditLogs" asp-action="Index" asp-route-target="@customer.Id" class="btn btn-outline-secondary">Consulta audit anagrafica nel Registro attività</a></div>
+    <div class="mt-3 mb-3"><a asp-controller="AuditLogs" asp-action="Index" asp-route-target="@customer.Id" class="btn btn-outline-secondary">Consulta audit anagrafica nel Audit</a></div>
     }
 </div>
+

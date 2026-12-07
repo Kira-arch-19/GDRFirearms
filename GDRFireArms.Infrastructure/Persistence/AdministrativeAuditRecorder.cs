@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using GDRFireArms.Domain.Entities;
 using GDRFireArms.Domain.Enums;
 using GDRFireArms.Infrastructure.Identity;
@@ -41,6 +41,7 @@ public static class AdministrativeAuditRecorder
     public static string CategoryFor(string entity) => entity switch
     {
         "Customer" => "Anagrafiche",
+        "PrivacyRequest" => "Privacy e GDPR",
         "CustomerDocument" or "AdministrativeDocument" => "Documenti",
         "CustomerDocumentAttachment" or "CompanyAttachment" => "Allegati",
         "ApplicationUser" or "ApplicationRole" or "IdentityRole`1" or "IdentityUserRole`1" or "IdentityUserClaim`1" or "IdentityUserLogin`1" or "IdentityUserToken`1" or "IdentityRoleClaim`1" => "Utenti e sicurezza",

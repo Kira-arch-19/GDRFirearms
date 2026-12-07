@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using GDRFireArms.Domain.Enums;
 
 namespace GDRFireArms.Web.Models;
@@ -12,9 +12,8 @@ public class CustomerDocumentViewModel
     [Required]
     public DocumentType Type { get; set; }
 
-    [Required]
     [StringLength(100)]
-    public string DocumentNumber { get; set; } = "";
+    public string? DocumentNumber { get; set; } = "";
 
     [Required]
     [StringLength(200)]

@@ -1,4 +1,4 @@
-﻿using GDRFireArms.Application.Interfaces;
+using GDRFireArms.Application.Interfaces;
 using GDRFireArms.Domain.Entities;
 using GDRFireArms.Domain.Enums;
 using GDRFireArms.Domain.Exceptions;
@@ -38,10 +38,19 @@ public sealed class CustomerEnrollmentController(ApplicationDbContext db,
         for (var i = 0; i < model.Documents.Count; i++)
         {
             var row = model.Documents[i];
+            // GDR: declaration form validation
+            row.DocumentNumber = (row.DocumentNumber ?? "").Trim();
+            if (row.Type == DocumentType.Declaration)
+            {
+                row.ExpirationDate = null;
+                ModelState.Remove($"Documents[{i}].ExpirationDate");
+            }
+            else if (string.IsNullOrWhiteSpace(row.DocumentNumber))
+                ModelState.AddModelError($"Documents[{i}].DocumentNumber", "Numero documento obbligatorio.");
             var prefix = $"Documento {i + 1}: ";
             if (!row.Type.HasValue || !DocumentTypeCatalog.IsRegistrable(row.Type.Value))
                 ModelState.AddModelError("", prefix + "tipologia non valida.");
-            else if (!unique.Add((row.Type.Value, (row.DocumentNumber ?? "").Trim().ToUpperInvariant())))
+            else if (!string.IsNullOrWhiteSpace(row.DocumentNumber) && !unique.Add((row.Type.Value, row.DocumentNumber.Trim().ToUpperInvariant())))
                 ModelState.AddModelError("", prefix + "documento duplicato.");
             if (!row.IssueDate.HasValue || row.IssueDate.Value == default || row.IssueDate.Value > today)
                 ModelState.AddModelError("", prefix + "data di rilascio non valida.");
@@ -83,7 +92,7 @@ public sealed class CustomerEnrollmentController(ApplicationDbContext db,
                 var doc = new CustomerDocument
                 {
                     CustomerId = customer.Id, Type = row.Type!.Value,
-                    DocumentNumber = row.DocumentNumber.Trim(), IssuedBy = row.IssuedBy.Trim(),
+                    DocumentNumber = (row.DocumentNumber ?? "").Trim(), IssuedBy = row.IssuedBy.Trim(),
                     IssueDate = row.IssueDate!.Value, ExpirationDate = row.ExpirationDate
                 };
                 documents.Add(doc);

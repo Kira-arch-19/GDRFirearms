@@ -1,0 +1,27 @@
+@model GDRFireArms.Web.Models.PrivacyRequestForm
+@using GDRFireArms.Web.Models
+@{
+    var edit = Model.Id.HasValue;
+    ViewData["Title"] = edit ? "Modifica richiesta privacy" : "Nuova richiesta privacy";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="card"><div class="card-body">
+<form asp-action="@(edit ? "Edit" : "Create")" asp-route-id="@Model.Id" method="post">
+    <input asp-for="Id" type="hidden" /><input asp-for="Version" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <p class="text-muted">Usare riferimenti interni non nominativi. Non inserire nomi, documenti, informazioni sanitarie o contenuti delle richieste; conservare la corrispondenza nel canale protetto approvato dal titolare.</p>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="Reference" class="form-label">Riferimento interno</label><input asp-for="Reference" maxlength="80" class="form-control" required /></div>
+        <div class="col-md-6"><label asp-for="Type" class="form-label">Tipo di richiesta</label><select asp-for="Type" class="form-select" required><option value="">Seleziona</option>@foreach (var t in PrivacyOptions.Types) { <option value="@t">@t</option> }</select></div>
+        <div class="col-md-6"><label asp-for="ReceivedOn" class="form-label">Ricevuta il</label><input asp-for="ReceivedOn" type="date" class="form-control" required /></div>
+        <div class="col-md-6"><label asp-for="Status" class="form-label">Stato</label><select asp-for="Status" class="form-select">@foreach (var s in PrivacyOptions.Statuses) { <option value="@s">@s</option> }</select></div>
+        <div class="col-12"><hr /><h2 class="h5">Proroga (solo se applicabile)</h2></div>
+        <div class="col-md-6"><label asp-for="ExtensionNotifiedOn" class="form-label">Comunicata il</label><input asp-for="ExtensionNotifiedOn" type="date" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="ExtensionReason" class="form-label">Motivazione sintetica</label><input asp-for="ExtensionReason" maxlength="300" class="form-control" /></div>
+        <div class="col-12"><hr /><h2 class="h5">Chiusura della richiesta</h2></div>
+        <div class="col-md-6"><label asp-for="CompletedOn" class="form-label">Chiusa il</label><input asp-for="CompletedOn" type="date" class="form-control" /></div>
+        <div class="col-12"><label asp-for="Outcome" class="form-label">Esito sintetico (senza dati identificativi)</label><textarea asp-for="Outcome" maxlength="500" rows="3" class="form-control"></textarea></div>
+    </div>
+    <div class="d-flex justify-content-end gap-2 mt-4"><a asp-action="Requests" class="btn btn-outline-dark">Annulla</a><button type="submit" class="btn btn-dark">Salva richiesta</button></div>
+</form>
+</div></div>

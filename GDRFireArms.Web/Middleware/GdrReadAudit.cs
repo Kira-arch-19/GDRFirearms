@@ -6,7 +6,7 @@ namespace GDRFireArms.Web.Middleware;
 public sealed class GdrReadAudit(RequestDelegate next, ILogger<GdrReadAudit> logger)
 {
     private static readonly HashSet<string> Controllers = new(StringComparer.OrdinalIgnoreCase)
-    { "Customer", "CustomerProfile", "CustomerDocuments", "CustomerDocumentAttachments", "CustomerArchive", "GeneralHistory", "CompanyAttachments", "Documents", "AdministrativeDocuments" };
+    { "Customer", "CustomerProfile", "CustomerDocuments", "CustomerDocumentAttachments", "CustomerArchive", "GeneralHistory", "CompanyAttachments", "Documents", "AdministrativeDocuments", "Privacy" };
     public async Task InvokeAsync(HttpContext context, IServiceScopeFactory scopes)
     {
         var controller = context.Request.RouteValues["controller"]?.ToString() ?? "";

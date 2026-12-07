@@ -12,8 +12,7 @@ public static class GdrReleaseChecks
 {
     private static readonly HashSet<string> AdminOnly = new(StringComparer.OrdinalIgnoreCase)
     {
-        "CustomerArchive", "CustomerDocuments", "CustomerDocumentAttachments", "GeneralHistory", "AuditLogs", "Users", "AccountArchive", "OperationRevisions", "CompanyAttachments"
-    };
+        "CustomerArchive", "CustomerDocuments", "CustomerDocumentAttachments", "GeneralHistory", "AuditLogs", "Users", "AccountArchive", "OperationRevisions", "CompanyAttachments", "Privacy" };
     public static async Task<int> CheckAuthorizationAsync(WebApplication app)
     {
         using var scope = app.Services.CreateScope();
@@ -35,13 +34,15 @@ public static class GdrReleaseChecks
             {
                 good = !(await auth.AuthorizeAsync(anonymous, null, policy!)).Succeeded
                     && !(await auth.AuthorizeAsync(Principal("UnknownRole"), null, policy!)).Succeeded;
+                if (action.ControllerName == "Privacy")
+                    good &= (await auth.AuthorizeAsync(Principal("Admin"), null, policy!)).Succeeded;
                 if (AdminOnly.Contains(action.ControllerName))
                     good &= !(await auth.AuthorizeAsync(Principal("Employee"), null, policy!)).Succeeded;
             }
             if (!good) { errors++; Console.WriteLine("FAIL " + name); }
             else Console.WriteLine("OK " + name);
         }
-        foreach (var required in new[] {"Dashboard", "CustomerArchive", "CustomerDocuments", "GeneralHistory", "AuditLogs", "Users"})
+        foreach (var required in new[] {"Dashboard", "CustomerArchive", "CustomerDocuments", "GeneralHistory", "AuditLogs", "Users", "Privacy" })
             if (!found.Contains(required)) { errors++; Console.WriteLine("FAIL: controller non trovato: " + required); }
         Console.WriteLine($"Endpoint amministrativi: {count}; anomalie: {errors}. Controllo policy, non simulazione di login o IDOR.");
         return count > 0 && errors == 0 ? 0 : 1;

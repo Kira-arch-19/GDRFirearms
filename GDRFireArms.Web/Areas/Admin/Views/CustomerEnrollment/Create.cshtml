@@ -1,4 +1,4 @@
-﻿@model GDRFireArms.Web.Models.CustomerEnrollmentViewModel
+@model GDRFireArms.Web.Models.CustomerEnrollmentViewModel
 @using GDRFireArms.Domain.Enums
 @{
     ViewData["Title"] = "Nuovo cliente";
@@ -70,5 +70,7 @@
     </form>
 </div>
 @section Scripts {
+<script src="~/js/gdr-document-fields.js" asp-append-version="true"></script>
+
 <script src="~/js/customer-enrollment.js" asp-append-version="true"></script>
 }

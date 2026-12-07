@@ -1,7 +1,7 @@
 @model GDRFireArms.Web.Models.AdministrativeAuditListViewModel
 @inject GDRFireArms.Application.Interfaces.IDateTimeService Clock
 @{
-    ViewData["Title"] = "Registro attività";
+    ViewData["Title"] = "Audit";
     Dictionary<string,string> RouteFor(int page) => new() {
         ["search"]=Model.Search,["category"]=Model.Category,["operation"]=Model.Action,["source"]=Model.Source,
         ["from"]=Model.From?.ToString("yyyy-MM-dd")??"",["to"]=Model.To?.ToString("yyyy-MM-dd")??"",
@@ -9,7 +9,7 @@
     };
 }
 <div class="container-fluid py-3">
-    <h1 class="h3">Registro attività</h1>
+    <h1 class="h3">Audit</h1>
     <p class="text-muted">Audit amministrativo centralizzato. Le richieste HTTP non equivalgono a modifiche salvate.</p>
     @if (TempData["Success"] is string success) { <div class="alert alert-success">@success</div> }
     @if (TempData["Error"] is string error) { <div class="alert alert-warning">@error</div> }
@@ -65,3 +65,4 @@
         @if(Model.Page<Model.TotalPages){<a asp-action="Index" asp-all-route-data="@RouteFor(Model.Page+1)" class="btn btn-outline-secondary">Successiva</a>}
     </nav>
 </div>
+

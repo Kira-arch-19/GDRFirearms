@@ -42,3 +42,6 @@
 **/*.trx
 **/*.log
 **/secrets.json
+!docs/
+docs/**
+!docs/GDPR.md

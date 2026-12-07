@@ -1,8 +1,8 @@
-﻿[CmdletBinding()]
+[CmdletBinding()]
 param([string]$BaseUrl='https://localhost:7078')
 $ErrorActionPreference='Stop'
 # No cookies, no credentials. Trust the local development certificate beforehand.
-$routes=@('/Admin/Dashboard/Index','/Admin/Customer/Index','/Admin/CustomerDocuments/Index','/Admin/CustomerArchive/Print/11111111-1111-1111-1111-111111111111','/Admin/GeneralHistory/Index','/Admin/AuditLogs/Index','/Admin/Users/Index')
+$routes=@('/Admin/Dashboard/Index','/Admin/Customer/Index','/Admin/CustomerDocuments/Index','/Admin/CustomerArchive/Print/11111111-1111-1111-1111-111111111111','/Admin/GeneralHistory/Index','/Admin/AuditLogs/Index','/Admin/Users/Index','/Admin/Privacy/Index','/Admin/Privacy/Requests','/Admin/Privacy/Notice')
 Add-Type -AssemblyName System.Net.Http
 $handler=New-Object System.Net.Http.HttpClientHandler
 $handler.AllowAutoRedirect=$false

@@ -25,7 +25,7 @@
 
         <div class="sidebar-brand">
     <img class="gdr-brand-logo" src="~/images/gdr-letterhead-logo.jpg" asp-append-version="true" alt="" />
-    <div><span class="gdr-brand-name">GDRFirearms</span><small>Gestionale</small></div>
+    <div><span class="gdr-brand-name"><strong class="gdr-display-brand">GdR FIREARMS</strong></span><small>Gestionale</small></div>
 </div>
 
         <div class="sidebar-label">GESTIONALE</div>
@@ -72,8 +72,9 @@
                 <a asp-area="Admin"
                    asp-controller="AuditLogs"
                    asp-action="Index" class="@(gdrCurrentController == "AuditLogs" ? "active" : null)">
-                    Registro attivitÃ 
+                    Audit
                 </a>
+                
 
             </nav>
         }
@@ -92,7 +93,7 @@
     </button>
 
 </form>
-            <small>GDRFirearms</small>
+            <small><strong class="gdr-display-brand">GdR FIREARMS</strong></small>
             <small>Gestionale v1.0</small>
         </div>
 
