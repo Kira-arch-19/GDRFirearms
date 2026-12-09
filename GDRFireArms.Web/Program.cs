@@ -61,6 +61,15 @@ if (vaultCommand is not null)
 // Do not start with a missing or invalid encryption key.
 GDRFireArms.Infrastructure.Security.GdrVault.EnsureKey();
 
+// GDR: synthetic archive fixture; explicit local process argument only.
+if (args.Contains("--seed-demo=true", StringComparer.Ordinal))
+{
+    await using (app)
+        Environment.ExitCode = await GDRFireArms.Web.Maintenance.GdrDemoSeed.RunAsync(app.Services, app.Environment);
+    return;
+}
+
+
 // Explicit process argument only: not a configuration setting or HTTP endpoint.
 if (args.Contains("--mfa-emergency-recovery=true", StringComparer.Ordinal))
 {

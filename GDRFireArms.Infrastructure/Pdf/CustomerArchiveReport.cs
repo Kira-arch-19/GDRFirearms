@@ -38,7 +38,7 @@ public static class CustomerArchiveReport
                 "Munizioni" => single ? "munizione" : "munizioni",
                 "Polvere da lancio" => "polvere da lancio",
                 "Caricatore maggiorato" => single ? "caricatore maggiorato" : "caricatori maggiorati",
-                "Artifici" => single ? "artificio" : "artifici",
+                "Artifici" => single ? "artificio pirotecnico" : "artifici pirotecnici",
                 "Punta e Taglio" => single ? "articolo da punta e taglio" : "articoli da punta e taglio",
                 _ => single ? "prodotto" : "prodotti"
             };
@@ -48,7 +48,8 @@ public static class CustomerArchiveReport
             {
                 "Deposito Pulizia/Riparazione" => $"Di aver ricevuto in deposito {subject} per pulizia e/o riparazione",
                 "Ritiro" => $"Di aver ritirato {subject}",
-                "Vendita armi" or "Vendita munizioni" or "Vendita polvere" or "Vendita artifici" or "Vendita caricatori" or "Vendita libera" => $"Di aver venduto {subject}",
+                "Vendita libera" => $"Di aver venduto {subject} di libera vendita",
+                "Vendita armi" or "Vendita munizioni" or "Vendita polvere" or "Vendita artifici" or "Vendita caricatori" => $"Di aver venduto {subject}",
                 _ => "Di aver registrato la seguente operazione"
             };
         }
@@ -71,12 +72,15 @@ public static class CustomerArchiveReport
             page.Header().Column(c =>
             {
                 c.Item().Element(GdrLetterhead.Compose);
+                // GDR: demo archive warning (also retained on layout regeneration).
+                if (ordered.Length > 0 && ordered.All(r => r.Operation.Reference.StartsWith("DEMO-GDR-", StringComparison.Ordinal)))
+                    c.Item().PaddingVertical(4).Text("FACSIMILE - DATI FITTIZI - NON VALIDO").Bold().FontSize(12);
                 c.Item().PaddingVertical(8).LineHorizontal(1);
             });
             page.Content().PaddingVertical(10).Column(c =>
             {
                 c.Spacing(5);
-                c.Item().PaddingVertical(4).ShowEntire().Text("Con la presente, GdR FIREARMS di Spalenza Cristiano DICHIARA").Bold().FontSize(12);
+                c.Item().PaddingVertical(4).ShowEntire().Text("Con la presente, GdR FIREARMS di Spalenza Cristiano DICHIARA:").Bold().FontSize(12);
 
                 for (int i = 0; i < ordered.Length; i++)
                 {
@@ -86,8 +90,9 @@ public static class CustomerArchiveReport
                     {
                         block.Spacing(3);
                         block.Item().PaddingTop(5).Background(Colors.Grey.Lighten3)
-                            .Padding(6).Text($"{detail.Position}. {DeclarationStatement(operation.Category, detail)}").Bold();
-                        block.Item().Text($"Prodotto: {detail.Product}");
+                            .Padding(6).Text(DeclarationStatement(operation.Category, detail)).Bold();
+                        if (detail.Product is "Arma Lunga" or "Arma Corta")
+                            block.Item().Text($"Prodotto: {detail.Product}");
                         var fields = new (string Name, string Label, string Value)[]
                         {
                             ("ProductType", "Tipologia", detail.ProductType),
@@ -104,12 +109,14 @@ public static class CustomerArchiveReport
                 }
 
                 // GDR: unified customer closing block
+                // GDR: strict indivisible closing block v1
+                // Keep customer, documents, privacy acknowledgment and signatures together.
                 if (!keepDocumentsTogether)
                     c.Item().PageBreak();
-                var closingBlock = c.Item();
-                (keepDocumentsTogether ? closingBlock.ShowEntire() : closingBlock).Column(closing =>
+                var closingBlock = c.Item().ShowEntire();
+                closingBlock.Column(closing =>
                 {
-                    closing.Spacing(5);
+                    closing.Spacing(keepDocumentsTogether ? 5 : 3);
                     closing.Item().Background(Colors.Grey.Lighten3).Padding(6).Text("Al Cliente").Bold();
                     closing.Item().Text($"Nome e cognome: {customer.FirstName} {customer.LastName}");
                     closing.Item().Text($"Nato a: {customer.BirthPlace ?? "-"} | Data di nascita: {customer.BirthDate?.ToString("dd/MM/yyyy") ?? "-"}");
@@ -117,18 +124,18 @@ public static class CustomerArchiveReport
                     closing.Item().Text($"Telefono: {customer.PhoneNumber ?? "-"}");
     
                     // GDR: strict document grouping
-                    // If the full section exceeds an entire page, start on a fresh page
-                    // and allow page breaks only between complete document blocks.
+                    // The entire closing block is protected by the outer ShowEntire.
+                    // The compact retry never splits documents from signatures.
                     var documentGroup = closing.Item();
                     documentGroup
-                        .PaddingTop(10).Column(group =>
+                        .PaddingTop(keepDocumentsTogether ? 10 : 5).Column(group =>
                     {
-                        group.Spacing(5);
+                        group.Spacing(keepDocumentsTogether ? 5 : 2);
                         group.Item().ShowEntire().Column(section =>
                         {
-                            section.Spacing(4);
+                            section.Spacing(keepDocumentsTogether ? 4 : 2);
                             section.Item().Background(Colors.Grey.Lighten3).Padding(6)
-                                .Text("Documenti").Bold();
+                                .Text("Identificato con i seguenti documenti").Bold();
                             if (documents.Length == 0)
                                 section.Item().Text("Nessun documento associato.");
                             else
@@ -149,13 +156,6 @@ public static class CustomerArchiveReport
                 t.Span(" di "); t.TotalPages();
             });
         });
-            // GDR: appended privacy page
-            container.Page(privacy =>
-            {
-                privacy.Size(PageSizes.A4);
-                privacy.Margin(0);
-                privacy.Content().Image(GdrPrivacyAppendix.Image).FitArea();
-            });
         }).GeneratePdf();
 
         try
@@ -164,9 +164,17 @@ public static class CustomerArchiveReport
         }
         catch (QuestPDF.Drawing.Exceptions.DocumentLayoutException)
         {
-            // A section longer than a full page cannot be kept on one page.
-            // Retry on a fresh page, preserving each individual document block.
-            return GenerateLayout(false);
+            // Retry on a dedicated page with tighter spacing only, preserving font sizes.
+            // If A4 capacity is exceeded, fail rather than produce a split closing block.
+            try
+            {
+                return GenerateLayout(false);
+            }
+            catch (QuestPDF.Drawing.Exceptions.DocumentLayoutException ex)
+            {
+                throw new InvalidOperationException(
+                    "Impossibile impaginare la dichiarazione A4 mantenendo il blocco conclusivo in un unico foglio. Verificare la capienza e il contenuto del documento.", ex);
+            }
         }
     }
 
